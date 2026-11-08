@@ -43,18 +43,16 @@ done < <(find "$kit_dir/.claude" -type f -print0 | sort -z)
 # The brief skeleton goes to the repo root, only if there is no brief yet.
 copy_file "$kit_dir/.claude/templates/prompt.template.txt" "prompt.txt"
 
-# .claude/ is committed in projects; these local paths are not.
-ignore_lines=(".claude/settings.local.json" ".claude/.prompt/" ".claude/worktrees/")
+# Projects don't commit .claude/ (only the kit repo does). prompt.txt, CLAUDE.md, DESIGN.md and plans/ stay
+# tracked. An existing ".claude", "/.claude" or "/.claude/" line counts as already ignored.
 added=()
-for line in "${ignore_lines[@]}"; do
-  if ! { [ -f "$target/.gitignore" ] && grep -qxF "$line" "$target/.gitignore"; }; then
-    added+=("$line")
-  fi
-done
+if ! { [ -f "$target/.gitignore" ] && grep -qxE '/?\.claude/?' "$target/.gitignore"; }; then
+  added+=(".claude/")
+fi
 if [ ${#added[@]} -gt 0 ] && [ $dry_run -eq 0 ]; then
   {
     if [ -s "$target/.gitignore" ] && [ -n "$(tail -c1 "$target/.gitignore")" ]; then echo; fi
-    echo "# tidi-kit: local Claude Code files"
+    echo "# tidi-kit: Claude Code config stays local"
     printf '%s\n' "${added[@]}"
   } >> "$target/.gitignore"
 fi

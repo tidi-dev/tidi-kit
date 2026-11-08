@@ -1,6 +1,6 @@
 # tidi-kit
 
-**Version:** 1.0.0 (see `VERSION`) · **Author:** Dai Ho <contact@daiho.tech>
+**Version:** 1.0.1 (see `VERSION`) · **Author:** Dai Ho <contact@daiho.tech>
 
 A Claude Code starter kit: the `.claude/` folder (agents, commands, skills and templates) every new project
 starts from, so nothing is copied by hand. Each third-party skill is a reviewed local copy pinned to a commit.
@@ -24,9 +24,12 @@ git clone <your tidi-kit remote> ~/tidi/tidi-kit
 
 It also:
 - puts the `prompt.txt` skeleton at the repo root, unless a `prompt.txt` already exists;
-- adds `.claude/settings.local.json`, `.claude/.prompt/` and `.claude/worktrees/` to `.gitignore`.
+- adds `.claude/` to the project's `.gitignore`.
 
-Projects **commit** `.claude/`, so other laptops get it with `git pull`.
+Projects **don't commit** `.claude/`: it stays on your machine. Only this kit repo commits it. `prompt.txt`,
+`CLAUDE.md`, `DESIGN.md` and `plans/` are at the repo root and are committed. If a project's `.claude/` is lost
+(a fresh clone), run `install.sh` again, then `/kickoff`; it resumes at step 6 and rebuilds the agent's Project
+profile from the committed `CLAUDE.md` and plan.
 
 **Known limit:** the script only adds files. To pull later kit changes into an existing project, diff it
 against the kit for now (`diff -r ~/tidi/tidi-kit/.claude .claude`). An `--update` mode can come later.

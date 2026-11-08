@@ -179,6 +179,8 @@ Edit skill without testing? Same violation.
 - Don't "adapt" while running tests
 - Delete means delete
 
+**Scope (local note):** "delete" means skill text *you* wrote or changed in this task without a failing test first. Undo only your own edits; never delete the user's skills or existing text you weren't asked to change. If unsure, stop and ask.
+
 **REQUIRED BACKGROUND:** The test-driven-development skill explains why this matters. Same principles apply to documentation.
 
 ## Testing All Skill Types

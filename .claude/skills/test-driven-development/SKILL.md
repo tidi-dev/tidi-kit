@@ -42,6 +42,8 @@ Write code before the test? Delete it. Start over.
 - Don't look at it
 - Delete means delete
 
+**Scope (local note):** "delete" means production code *you* wrote in this task before its test. Undo only your own edits; where a file also holds changes that aren't yours, remove just your lines. Never delete the user's code, existing code you were asked to change, or anything you can't restore. If you're unsure whose code it is, stop and ask.
+
 Implement fresh from tests. Period.
 
 ## Red-Green-Refactor

@@ -36,7 +36,8 @@ installs anything, or tells the agent to fetch content at run time.
 3. **`references/discovery.md`, `flowcharts.md`, `bulletproofing.md`:** "Part of superpowers:writing-skills" became "Part of writing-skills".
 4. **`references/discovery.md`:** in the two cross-reference examples, `superpowers:` names became the local skill names.
 5. **`references/flowcharts.md`:** the `render-graphs.js` usage became a note that it wasn't vendored, with a manual `dot -Tsvg` alternative.
-6. **`references/anthropic-best-practices.md`:** three `<img src="https://mintcdn.com/…">` tags were removed, so viewing the file never loads remote images. Plain-text documentation links were kept; they are not fetched automatically.
+6. **`SKILL.md` (tidi-kit 1.0.1):** a one-paragraph "Scope (local note)" after the iron law's "Delete means delete", limiting deletion to untested skill text written in the current task. The examples of the same wording in `references/` are left as upstream wrote them.
+7. **`references/anthropic-best-practices.md`:** three `<img src="https://mintcdn.com/…">` tags were removed, so viewing the file never loads remote images. Plain-text documentation links were kept; they are not fetched automatically.
 
 To re-verify, fetch the same commit into a temporary folder and `diff -r` it against this folder. The
 differences should be exactly the edits above, plus this file.

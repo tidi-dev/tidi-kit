@@ -36,7 +36,7 @@
 
 ## Execution
 
-Before Phase 1: `CLAUDE.md`, `DESIGN.md` and the tailored `nextjs-fe-developer` agent exist (`/kickoff` steps 3–4). Implement with `nextjs-fe-developer`, one task at a time; after each phase, run the `tailor` agent in `review` mode and write its report to `reports/code-review-phase-<N>.md`; tick boxes as you go. Decisions made without the user go in `decisions-log.md`.
+Before Phase 1: `CLAUDE.md`, `DESIGN.md` and the tailored `nextjs-fe-developer` agent exist (`/kickoff` steps 5–6). Implement with `nextjs-fe-developer`, one task at a time; after each phase, run the `tailor` agent in `review` mode and write its report to `reports/code-review-phase-<N>.md`; tick boxes as you go. Decisions made without the user go in `decisions-log.md`.
 
 ## Phases
 

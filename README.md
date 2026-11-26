@@ -53,7 +53,12 @@ against the kit for now (`diff -r ~/tidi/tidi-kit/.claude .claude`). An `--updat
 **After `/kickoff`:**
 - implement Phase 1 with `nextjs-fe-developer`, one task per agent, with independent tasks in parallel;
 - run `tailor` in review mode (or `/guard`) after each phase;
+- finish with the plan's last phase, always the Codex review (`codex-reviewer`);
 - commit with `/commit`.
+
+**Codex:** `codex-reviewer`, the plans' last phase and `/guard` use the OpenAI Codex CLI (`codex`, logged in)
+and the `codex@openai-codex` plugin. Check with `/codex:setup`. Without Codex, `/guard` still runs `tailor`
+alone.
 
 ## What is in the kit
 
@@ -61,8 +66,9 @@ against the kit for now (`diff -r ~/tidi/tidi-kit/.claude .claude`). An `--updat
 |---|---|
 | `.claude/agents/nextjs-fe-developer.md` | Generic React/Next.js implementer. Holds the mandatory UI rules; its Project profile is filled in at step 6. |
 | `.claude/agents/tailor.md` | Simplify-then-review agent. Reads the project's `CLAUDE.md` and `.claude/rules/*`. |
+| `.claude/agents/codex-reviewer.md` | Read-only second-opinion review by OpenAI Codex. The last phase of every plan and the second reviewer in `/guard`. |
 | `.claude/agents/git-manager.md` | Branch + PR commits. Never pushes to `main`; no AI attribution. |
-| `.claude/commands/` | `/kickoff`, `/make` (plan a task), `/guard` (quality gate), `/commit`, `/draft-commit`. |
+| `.claude/commands/` | `/kickoff`, `/make` (plan a task), `/guard` (quality gate: `tailor`, then Codex), `/commit`, `/draft-commit`. |
 | `.claude/skills/` | `brainstorming`, `writing-plans` (with `templates/`), `test-driven-development`, `verification-before-completion`, `systematic-debugging`, `writing-skills`, the `ponytail` set, the two `vercel-*` skills, `cloudflare`, `prompt`. |
 | `.claude/templates/` | `CLAUDE.template.md` and `DESIGN.template.md`: the skeletons `/kickoff` fills in and writes to the repo root as `CLAUDE.md` and `DESIGN.md`. `install.sh` copies `prompt.template.txt` to the root as `prompt.txt` instead. The `.template` names stop Claude Code from loading a skeleton as project instructions. |
 | `.claude/settings.json` | Deny rules for `.env`, key files, `~/.ssh` and `~/.aws`. |

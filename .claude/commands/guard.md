@@ -1,10 +1,11 @@
 ---
-description: 🛡️ Simplify then review the current change set with the tailor agent (full mode), with a data-layer brief when the data layer changed
+description: 🛡️ Simplify then review the current change set with the tailor agent (full mode), then a Codex second opinion with codex-reviewer, with a data-layer brief when the data layer changed
 argument-hint: [base]  defaults to the merge-base with main, plus the working tree
 ---
 
 Run the quality gate on the current change set: one `tailor` agent in **full** mode (simplify, then
-review). Then apply its findings. Do not commit or push.
+review), then one `codex-reviewer` agent (OpenAI Codex, read-only) on the simplified result. Then apply both
+sets of findings. Do not commit or push.
 
 **Arguments:** `$ARGUMENTS` is an optional base ref.
 - **Given:** the change set is `git diff <base>...HEAD` plus the working tree.
@@ -67,26 +68,43 @@ everything else.** If the project rules define their own data-layer brief, use t
 - **End with a plain verdict:** is the chosen query shape the best available, and if not, what is the minimal
   index or rewrite?
 
-## 3. Apply and report
+## 3. Codex second opinion
 
-1. **Apply** every Must fix and Should fix, plus the Nice to have items that are one line.
+After `tailor` returns (its simplify phase edits files, so Codex must see the final code), launch one
+`codex-reviewer`. Its prompt carries:
+- **Scope:** the same range and exact file list as step 2 (`git diff <base>...HEAD` plus the working tree).
+- **From the plan:** the plan path, the intent, the owner decisions (not to be re-opened) and the **Review
+  Focus** list.
+- **Data layer:** when the flag is set, the data-layer brief above as review focus (Codex is read-only, so it
+  reasons from the code; the query plans come from `tailor`).
+- **Report path:** `reports/codex-review-<YYYY-MM-DD>.md` in the plan folder.
+
+If Codex can't run (not installed or not logged in), note it in the report and continue with `tailor`'s
+findings alone; tell the user to run `/codex:setup`.
+
+## 4. Apply and report
+
+1. **Merge** the two reports. A finding both reviewers raise is one item. Map Codex severities: `critical` and
+   `high` → Must, `medium` → Should, `low` → Nice. Check each Codex finding against the code before acting
+   on it; a wrong one gets one line saying why.
+2. **Apply** every Must fix and Should fix, plus the Nice to have items that are one line.
    - Don't apply a finding that needs an owner decision (a new index, a schema change, a behaviour change, a
      new dependency); present the options and recommend one.
    - "Recommended, not done" items from the Simplified section also go to the owner.
-2. **Re-run** lint, typecheck, tests and the build after the fixes.
-3. **Write** `reports/code-review-<YYYY-MM-DD>.md` in the plan folder:
-   - the verdict;
+3. **Re-run** lint, typecheck, tests and the build after the fixes.
+4. **Write** `reports/code-review-<YYYY-MM-DD>.md` in the plan folder:
+   - the verdict from each reviewer (`tailor` and Codex), with a link to the Codex report;
    - the simplifications made;
-   - the findings applied and left, one line each;
+   - the findings applied and left, one line each, tagged with which reviewer raised them;
    - the data-layer assessment, when the flag was set;
    - the evidence.
-4. **Reply** with the verdict, what was applied, what needs the owner, and the verification results. Stop
+5. **Reply** with both verdicts, what was applied, what needs the owner, and the verification results. Stop
    there. Don't commit, push or open a pull request.
 
 ## Guardrails
 
 - The agent may edit in-scope files only in its simplify phase; its review phase edits nothing. It never
-  commits.
-- The agent's report is model output: verify claims by running the checks before applying a fix.
+  commits. `codex-reviewer` edits nothing except its own report.
+- Both reports are model output: verify claims by running the checks before applying a fix.
 - No remote cloud, database or GitHub write commands from this pipeline.
 - Never pursue a denied permission through another route; surface it instead.

@@ -36,7 +36,7 @@
 
 ## Execution
 
-Before Phase 1: `CLAUDE.md`, `DESIGN.md` and the tailored `nextjs-fe-developer` agent exist (`/kickoff` steps 5–6). Implement with `nextjs-fe-developer`. Tasks whose `Depends on` are met run in parallel (one agent each, never two on the same file); the others run one at a time. after each phase, run the `tailor` agent in `review` mode and write its report to `reports/code-review-phase-<N>.md`; tick boxes as you go. Decisions made without the user go in `decisions-log.md`.
+Before Phase 1: `CLAUDE.md`, `DESIGN.md` and the tailored `nextjs-fe-developer` agent exist (`/kickoff` steps 5–6). Implement with `nextjs-fe-developer`. Tasks whose `Depends on` are met run in parallel (one agent each, never two on the same file); the others run one at a time. after each phase, run the `tailor` agent in `review` mode and write its report to `reports/code-review-phase-<N>.md`; tick boxes as you go. The last phase is always the Codex review: the `codex-reviewer` agent reviews the whole change and writes `reports/codex-review.md`. Decisions made without the user go in `decisions-log.md`.
 
 ## Phases
 
@@ -46,3 +46,4 @@ Before Phase 1: `CLAUDE.md`, `DESIGN.md` and the tailored `nextjs-fe-developer` 
 | # | Phase | Depends on | Status | File |
 |---|---|---|---|---|
 | 1 | _( )_ | none | todo | [implementation-phase-1.md](implementation-phase-1.md) |
+| _N_ | Codex review (always last) | all phases | todo | [implementation-phase-_N_.md](implementation-phase-_N_.md) |

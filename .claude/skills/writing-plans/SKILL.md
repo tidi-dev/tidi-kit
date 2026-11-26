@@ -1,6 +1,7 @@
 ---
 name: writing-plans
 description: Use when you have a spec or requirements for a multi-step task, before touching code
+model: sonnet
 ---
 
 # Writing Plans
@@ -40,6 +41,16 @@ deliverable needs them; split only where a reviewer could meaningfully
 reject one task while approving its neighbor. Each task ends with an
 independently testable deliverable.
 
+## Parallel Execution (always consider it)
+
+Always look for work that can run in parallel to save time. Order phases and tasks by real dependencies, not by layer. Example: the frontend builds its UI against the agreed API contract (types plus mocked responses) while the backend builds that API. The frontend does not wait for the backend to finish.
+
+- Fix the shared contract first: types, API shapes, schemas, route names. Put it in its own small task, or in the `Produces` block of the earliest task. Every parallel track then consumes the same contract.
+- Give each phase and each task a `Depends on` line: the tasks it really needs, or `none`. Tasks whose dependencies are met can run at the same time, each with its own implementer agent.
+- Tracks that run in parallel must not edit the same files. If two tracks would touch one file, give that file to one track or make the tracks run in sequence.
+- Add an integration task where the tracks meet (swap mocks for the real API, end-to-end test). It depends on every track it joins.
+- Keep work sequential only when there is a real dependency, and state that dependency.
+
 ## Step Granularity
 
 **Each step is one action with a checkable result:**
@@ -56,7 +67,7 @@ The layout lives in `templates/` and nowhere else: `templates/plan.md` for the o
 - **Header** (`Goal`, `Architecture`, `Tech Stack`, `Spec`, `Status`): every plan starts with it. `Spec` is the path to the design doc this plan implements — the plan argues from the spec, so the spec travels with it; executors read both.
 - **Global Constraints:** the spec's project-wide requirements — version floors, dependency limits, naming and copy rules, platform requirements — one line each, with exact values copied verbatim from the spec. Every task's requirements implicitly include this section.
 - **Review Focus:** the five input classes or failure modes the spec implies but no task's tests exercise that are most likely to bite a person using this software — one line each, naming the input or condition and the behavior a reasonable person would expect, most likely first. The spec is a vision document: it says what the software must do, not everything it will meet, and its silence on an input is not permission for that input to break the program. Write the list once, with the spec in front of you. Then, for each line, add the test that pins it to the task that owns the code, in that task's own step style.
-- **Each task:** `Files` (exact paths to create, modify and test), then `Interfaces` — `Consumes` (what this task uses from earlier tasks, exact signatures) and `Produces` (what later tasks rely on: exact function names, parameter and return types). A task's implementer sees only their own task; this block is how they learn the names and types neighboring tasks use. Then the checkbox steps: failing test, run it (FAIL), implement the named signature, run it (PASS), commit. A code step carries one line on the approach only when the signature and the test leave a choice (which library call, which data structure), and a code block only for an algorithm they do not determine.
+- **Each task:** `Files` (exact paths to create, modify and test), `Depends on` (task ids or `none`, see Parallel Execution), then `Interfaces` — `Consumes` (what this task uses from earlier tasks, exact signatures) and `Produces` (what later tasks rely on: exact function names, parameter and return types). A task's implementer sees only their own task; this block is how they learn the names and types neighboring tasks use. Then the checkbox steps: failing test, run it (FAIL), implement the named signature, run it (PASS), commit. A code step carries one line on the approach only when the signature and the test leave a choice (which library call, which data structure), and a code block only for an algorithm they do not determine.
 - **Commit steps** name the commit message only. Staging follows the project's commit rules (`/commit`, the `git-manager` agent): stage what `git status` shows, never a hand-picked file list.
 
 ## What a Step Contains
@@ -94,7 +105,9 @@ After writing the complete plan, look at the spec with fresh eyes and check the 
 
 **4. Review Focus:** For each input class or failure mode the spec implies, is there a task whose tests exercise it? The five uncovered ones most likely to bite a person go in the Review Focus section, and each line there gets its test added to the owning task. An empty section means you checked and found none, not that you skipped the check.
 
-**5. Proportion:** Compare the plan's length to the spec's. A plan several times longer than the spec it implements is a transcript of the program, not a plan. If code blocks are most of the document, replace bodies with signatures, test names and assertions, and check that each step is still unambiguous.
+**5. Parallelism:** Does any task wait on another without a real dependency? Could the frontend, backend or test work start earlier against an agreed contract? Do two parallel tasks edit the same file? Fix the `Depends on` lines.
+
+**6. Proportion:** Compare the plan's length to the spec's. A plan several times longer than the spec it implements is a transcript of the program, not a plan. If code blocks are most of the document, replace bodies with signatures, test names and assertions, and check that each step is still unambiguous.
 
 If you find issues, fix them inline. No need to re-review — just fix and move on. If you find a spec requirement with no task, add the task.
 
@@ -104,4 +117,4 @@ After saving and self-reviewing the plan, link it for your human partner to read
 
 **"Plan complete and saved to `plans/<folder>/plan.md`. Please review the plan. Does it capture what you want?"**
 
-Wait for explicit approval before implementing anything, and record it in the plan's `**Status:**` line. If a command such as `/kickoff` invoked this skill, return to it instead of implementing. Otherwise, once approved, implement in this session (implement with the project's implementer agent — `nextjs-fe-developer` in a React or Next.js project — then the `tailor` agent in `review` mode after each phase), one task at a time, ticking the plan's checkboxes as you go. Stop and ask when a task reveals a decision the plan did not settle.
+Wait for explicit approval before implementing anything, and record it in the plan's `**Status:**` line. If a command such as `/kickoff` invoked this skill, return to it instead of implementing. Otherwise, once approved, implement in this session (implement with the project's implementer agent — `nextjs-fe-developer` in a React or Next.js project — then the `tailor` agent in `review` mode after each phase). Run tasks whose `Depends on` are met in parallel, one implementer agent per task, sent in a single message. Run the rest one at a time. Tick the plan's checkboxes as you go. Stop and ask when a task reveals a decision the plan did not settle.

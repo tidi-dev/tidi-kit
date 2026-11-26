@@ -2,6 +2,7 @@
 name: prompt
 description: Transform rough requirements, ideas, technical descriptions, or existing TXT requirement files into clear, structured, actionable prompts for Claude Code. Save the finalized prompt as a separate TXT file in `.claude/.prompt/`, then offer to run it. Use when the user asks to rephrase, rewrite, improve, structure, or create a Claude prompt.
 argument-hint: "<file.txt>"
+model: haiku
 ---
 
 # Prompt Engineering Skill

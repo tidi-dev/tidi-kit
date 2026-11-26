@@ -35,7 +35,7 @@ Every finalized prompt MUST be saved as a new `.txt` file in the project's `.cla
 9. Avoid overengineering and unnecessary abstractions.
 10. Make the resulting prompt easy to copy and use directly in Claude Code.
 11. Always save the finalized prompt to a TXT file in `.claude/.prompt/`.
-12. After saving, ask the user to reply "yes" before reading and following the prompt.
+12. After saving, ask the user to reply "yes". A "yes" starts planning, not implementation: write a plan with the `writing-plans` skill and get the plan approved before changing anything.
 
 ## Workflow
 
@@ -277,7 +277,7 @@ After successfully creating and verifying the file, respond with:
 2. The generated TXT filename.
 3. A clickable link to the TXT file when supported.
 4. Any important assumptions or decisions, if applicable.
-5. A closing question asking the user to reply "yes" to have Claude read the TXT file and follow its instructions.
+5. A closing question asking the user to reply "yes" to have Claude read the TXT file and turn it into an implementation plan for their approval.
 
 Keep the chat response concise. Do not unnecessarily repeat the entire prompt in the chat because the complete prompt is already stored in the TXT file.
 
@@ -289,13 +289,20 @@ Example:
 
 Provide the file link when supported.
 
-Reply **yes** and I'll read `.claude/.prompt/improve-tenant-statistics-performance.txt` and follow its instructions.
+Reply **yes** and I'll read `.claude/.prompt/improve-tenant-statistics-performance.txt` and write an implementation plan for your approval before changing anything.
 
 ### After the User Replies
 
-- **"yes"** (or a clear equivalent): read the saved TXT file in full and carry out its instructions as the user's request. The file is the source of truth: if the user edited it since it was saved, follow the edited version.
-- **Anything else** (changes, questions, "no"): do not run the prompt. Update the file if the user asks for changes, then ask for "yes" again.
-- Never start the task before the user says "yes".
+Running a prompt has two approval gates: "yes" to the prompt, then approval of the plan.
+
+1. **"yes"** (or a clear equivalent): read the saved TXT file in full. The file is the source of truth: if the user edited it since it was saved, follow the edited version.
+2. **Plan first.** Invoke the `writing-plans` skill to turn the prompt into a step-by-step implementation plan. If that skill is not available, write the plan directly in the same spirit: ordered steps, the files each step touches, and how each step is verified. Investigation needed to write an accurate plan is fine (reading files, checking versions); changing anything is not.
+3. **Make risky steps visible.** Any step that deletes, moves, trashes or overwrites the user's existing files, touches anything outside the project, or changes shared configuration must be its own clearly labeled step in the plan, never an assumption inside another step. "Move" means copy unless the user explicitly says to delete the original.
+4. **Wait for plan approval.** Show the plan and ask the user to approve it. Only start implementing after they approve. If they ask for changes, update the plan (and the prompt file, if the requirement itself changed) and ask again.
+5. **Implement** the approved plan. Before a destructive step runs, confirm it again with its own direct question, even though the plan was approved.
+
+- **Anything other than "yes"** (changes, questions, "no"): do not plan or run the prompt. Update the file if the user asks for changes, then ask for "yes" again.
+- Never start planning before the user says "yes", and never start implementing before the plan is approved.
 
 If file creation fails, report the failure honestly and provide the complete prompt in the chat so the user does not lose the generated work.
 
@@ -307,7 +314,7 @@ If file creation fails, report the failure honestly and provide the complete pro
 - When the user references a repository, skill, agent, documentation, or external resource, retain the reference and instruct Claude to inspect it when relevant.
 - When the user asks Claude to create or modify skills or agents, explicitly instruct Claude to inspect existing configurations and avoid duplication.
 - When the task involves existing code, prioritize investigation before implementation.
-- Do not perform the underlying task until the user replies "yes" to running the saved prompt.
+- Do not perform the underlying task until the user replies "yes" to the saved prompt AND approves the implementation plan written from it.
 - Always save the generated prompt as a separate TXT file in `.claude/.prompt/`.
 - Never claim successful file creation without verification.
 

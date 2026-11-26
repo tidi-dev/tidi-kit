@@ -1,6 +1,7 @@
 ---
 description: 📝 Commit all changes on a fresh branch and push it via the git-manager agent, without opening a PR
 argument-hint: <type> <summary>  e.g. "feat add search page"
+model: haiku
 ---
 
 Use the `git-manager` subagent to commit the current changes and push the branch. **Do not open a pull request.**

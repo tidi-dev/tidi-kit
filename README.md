@@ -51,7 +51,7 @@ against the kit for now (`diff -r ~/tidi/tidi-kit/.claude .claude`). An `--updat
 - it never writes app code, installs packages, commits or pushes.
 
 **After `/kickoff`:**
-- implement Phase 1 with `nextjs-fe-developer`, one task at a time;
+- implement Phase 1 with `nextjs-fe-developer`, one task per agent, with independent tasks in parallel;
 - run `tailor` in review mode (or `/guard`) after each phase;
 - commit with `/commit`.
 

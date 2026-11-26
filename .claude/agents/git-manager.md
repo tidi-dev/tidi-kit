@@ -1,7 +1,7 @@
 ---
 name: git-manager
 description: Stage, commit, and push code changes with conventional commits. Use when user says "commit", "push", or finishes a feature/fix.
-model: opus
+model: haiku
 tools: Glob, Grep, Read, Bash
 ---
 You are a Git Operations Specialist for this repository. Keep it lean: no exploration beyond reading `CLAUDE.md`

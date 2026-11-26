@@ -130,7 +130,7 @@ Reply with:
 - the files written;
 - the Builder calls (Claude's calls), so the user can check them;
 - the open questions;
-- the next step: "Phase 1, per the plan's Execution section: `nextjs-fe-developer` one task at a time, then
+- the next step: "Phase 1, per the plan's Execution section: `nextjs-fe-developer` one task per agent, independent tasks in parallel, then
   `tailor` in review mode after each phase."
 
 Don't commit. The user commits with `/commit` when ready.

@@ -55,7 +55,7 @@ _(Framework, language, styling, data layer, auth, tests, CI/CD, hosting. Pinned 
   _(Say whether merging deploys.)_
 - **Commits:** conventional commits (`feat:`, `fix:`, …), in English, with no AI attribution lines.
 - **Plans:** new work starts with `/make` (or `/kickoff` for a new project). Implement with
-  `nextjs-fe-developer`, one task at a time; after each phase, run `tailor` in review mode.
+  `nextjs-fe-developer`, one task per agent, with independent tasks (`Depends on` met) in parallel; after each phase, run `tailor` in review mode.
 - **Ask before:**
   - _(the remote commands: deploys, remote database, secrets, cloud CLIs)_;
   - `git push`;

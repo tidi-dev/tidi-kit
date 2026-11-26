@@ -9,6 +9,8 @@ Design: _(the design.md sections this phase implements, e.g. §6.1–§6.3)_.
 - Modify: `exact/path/to/existing.ts:123-145`
 - Test: `tests/unit/exact-name.test.ts`
 
+**Depends on:** _(task ids this task really needs, or `none`; tasks with no unmet dependency run in parallel)_
+
 **Interfaces:**
 - Consumes: _(what this task uses from earlier tasks: exact signatures)_
 - Produces: _(what later tasks rely on: exact names, parameter and return types)_

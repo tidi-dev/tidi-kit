@@ -1,6 +1,7 @@
 ---
 description: 🚀 Commit all changes and open a PR against main via the git-manager agent
 argument-hint: <type> <summary>  e.g. "feat add search page"
+model: haiku
 ---
 
 Use the `git-manager` subagent to commit the current changes and open a pull request against `main`.

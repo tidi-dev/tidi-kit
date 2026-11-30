@@ -1,6 +1,6 @@
 ---
 name: tailor
-description: Use after a change is implemented and its tests pass, before it is merged, or after each phase of a plan. Triggers include "simplify and review", "review this", "review the phase", "clean up before merge" and "is this ready to ship". Works on a git range, a PR, a file list, or by default the current branch's change against main plus uncommitted work. Modes are full (simplify, then review; the default), review (read-only) and simplify. Never commits.
+description: Use after a change is implemented and its tests pass, before it is merged, or in a plan's guard-phase. Triggers include "simplify and review", "review this", "review the phase", "clean up before merge" and "is this ready to ship". Works on a git range, a PR, a file list, or by default the current branch's change against main plus uncommitted work. Modes are full (simplify, then review; the default), review (read-only) and simplify. Never commits.
 model: opus
 ---
 

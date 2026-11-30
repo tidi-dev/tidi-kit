@@ -15,11 +15,11 @@ Write implementation plans for an engineer who has not seen this codebase or thi
 **Save plans to:** `plans/<YYMMDD-HHMM>-<feature-name>/` `plan.md` is the overview (under 80 lines, one line per phase with status and a link), and each task group below becomes its own `implementation-phase-N.md`.
 - (User preferences for plan location override this default)
 
-**Templates:** start every file from `templates/` in this skill's folder: `plan.md` and `implementation-phase-N.md`; `codex-review-phase.md` for the last phase (always); `decisions-log.md` once there is a decision to record, and `spike-results.md` only when a phase proves the platform first. Keep their section structure; replace the placeholders. Reviews go to the plan's `reports/` folder (`code-review-phase-<N>.md`, and `codex-review.md` from the last phase). The spec is the plan folder's `design.md` (from `templates/design.md`, written during brainstorming).
+**Templates:** start every file from `templates/` in this skill's folder: `plan.md` and `implementation-phase-N.md`; `codex-review-phase.md` for the last phase (always); `decisions-log.md` once there is a decision to record, and `spike-results.md` only when a phase proves the platform first. Keep their section structure; replace the placeholders. Reviews go to the plan's `reports/` folder (`code-review-phase-<N>.md`, and `codex-review.md` from the last phase). The spec is the plan folder's `design.md` (from `templates/design.md`, written by the `brainstorm` skill).
 
 ## Scope Check
 
-If the spec covers multiple independent subsystems, it should have been broken into sub-project specs during brainstorming. If it wasn't, suggest breaking this into separate plans — one per subsystem. Each plan should produce working, testable software on its own.
+If the spec covers multiple independent subsystems, it should have been broken into sub-project specs during the brainstorm step. If it wasn't, suggest breaking this into separate plans — one per subsystem. Each plan should produce working, testable software on its own.
 
 ## File Structure
 

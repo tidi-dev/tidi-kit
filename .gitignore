@@ -2,3 +2,7 @@
 .claude/settings.local.json
 .claude/.prompt/
 .claude/worktrees/
+
+# Local-only: kit-upgrader agent + its cache of the claudekit-engineer scan; plans
+agent/
+plans/

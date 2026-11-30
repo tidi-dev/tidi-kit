@@ -40,7 +40,7 @@ against the kit for now (`diff -r ~/tidi/tidi-kit/.claude .claude`). An `--updat
 |---|---|---|---|
 | 1 | Fetch the kit | you: `install.sh` | `.claude/`, `prompt.txt` skeleton |
 | 2 | Write the brief | you | `prompt.txt` |
-| 3 | Clarify anything unclear, including the UI choices | `/kickoff` → `brainstorming` | `plans/<YYMMDD-HHMM>-<slug>/design.md` |
+| 3 | Clarify anything unclear, including the UI choices | `/kickoff` → `brainstorm` | `plans/<YYMMDD-HHMM>-<slug>/design.md` |
 | 4 | Plan | `/kickoff` → `writing-plans` | `plan.md`, `implementation-phase-N.md` |
 | 5 | Project rules and design system | `/kickoff` | `CLAUDE.md`, `DESIGN.md` |
 | 6 | Tailor the implementer | `/kickoff` | the Project profile in `.claude/agents/nextjs-fe-developer.md` |
@@ -69,7 +69,7 @@ alone.
 | `.claude/agents/codex-reviewer.md` | Read-only second-opinion review by OpenAI Codex. The last phase of every plan and the second reviewer in `/guard`. |
 | `.claude/agents/git-manager.md` | Branch + PR commits. Never pushes to `main`; no AI attribution. |
 | `.claude/commands/` | `/kickoff`, `/make` (plan a task), `/guard` (quality gate: `tailor`, then Codex), `/commit`, `/draft-commit`. |
-| `.claude/skills/` | `brainstorming`, `writing-plans` (with `templates/`), `test-driven-development`, `verification-before-completion`, `systematic-debugging`, `writing-skills`, the `ponytail` set, the two `vercel-*` skills, `cloudflare`, `prompt`. |
+| `.claude/skills/` | `brainstorm`, `writing-plans` (with `templates/`), `test-driven-development`, `verification-before-completion`, `systematic-debugging`, `writing-skills`, the `ponytail` set, the two `vercel-*` skills, `cloudflare`, `prompt`. |
 | `.claude/templates/` | `CLAUDE.template.md` and `DESIGN.template.md`: the skeletons `/kickoff` fills in and writes to the repo root as `CLAUDE.md` and `DESIGN.md`. `install.sh` copies `prompt.template.txt` to the root as `prompt.txt` instead. The `.template` names stop Claude Code from loading a skeleton as project instructions. |
 | `.claude/settings.json` | Deny rules for `.env`, key files, `~/.ssh` and `~/.aws`. |
 

@@ -43,10 +43,10 @@ and plans are under `plans/`. `.claude/templates/` holds only the kit's skeleton
 table, with the date as `YYYY-MM-DD`, replacing the template's whole `**Status:** draft …` line. Then start
 the next step.
 
-## Step 3: Clarify (`brainstorming` skill)
+## Step 3: Clarify (`brainstorm` skill)
 
-- **Invoke `brainstorming`** with the brief as the request.
-  - `/kickoff` counts as the user asking for brainstorming, so make no "or I'll just dive in" offer.
+- **Invoke `brainstorm`** with the brief as the request.
+  - `/kickoff` counts as the user asking for the `brainstorm` skill, so make no "or I'll just dive in" offer.
   - The design-doc gate always applies.
 - **The design doc:** it goes in `plans/<YYMMDD-HHMM>-<topic>/design.md` (local time), from
   `.claude/skills/writing-plans/templates/design.md`.

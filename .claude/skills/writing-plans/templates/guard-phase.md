@@ -27,8 +27,10 @@ two, decides, and fixes once.
   shows the bug, then the fix): `critical`, `high` and Must fix always; `medium` and Should fix, or record why not
   in `decisions-log.md`; `low` and Nice to have only if trivial, otherwise list them as accepted.
 - [ ] **Step 6:** Re-run the Step 1 checks → PASS.
-- [ ] **Step 7:** If Step 5 fixed any `critical`, `high` or Must fix, re-run only the reviewer that raised it →
-  `reports/code-review-guard-2.md` or `reports/codex-review-2.md`, and reconcile again. Stop after two rounds and
+- [ ] **Step 7:** If Step 5 fixed any `critical`, `high` or Must fix, re-run only the reviewer that raised it,
+  scoped to the fixes (give it the fixed findings and the changed files; `codex-reviewer` runs in follow-up mode
+  and does not trace the whole chain again) → `reports/code-review-guard-2.md` or `reports/codex-review-2.md`,
+  and reconcile again. Stop after two rounds and
   ask the user about anything still open.
 - [ ] **Step 8:** Commit `_(fix: address guard review)_` (skip if nothing changed).
 

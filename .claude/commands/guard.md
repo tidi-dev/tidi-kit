@@ -96,7 +96,8 @@ findings alone; tell the user to run `/codex:setup`.
      new dependency); present the options and recommend one.
    - "Recommended, not done" items from the simplify step also go to the owner.
 3. **Re-run** lint, typecheck, tests and the build after the fixes. If a Must fix was applied, re-run only the
-   reviewer that raised it, once; stop after that and report what is still open.
+   reviewer that raised it, once, scoped to the fixes (the fixed findings and the changed files; `codex-reviewer`
+   runs in follow-up mode and does not trace the whole chain again); stop after that and report what is still open.
 4. **Write** `reports/code-review-guard-<YYYY-MM-DD>.md` in the plan folder:
    - the verdict from each reviewer, with links to both reports and the reconcile table;
    - the simplifications made;

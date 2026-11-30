@@ -64,6 +64,8 @@ Avoid:
 <!-- Screen structure, the key components and how they behave: forms, lists, empty states, loading, errors,
      confirmations. Short, one line per pattern. -->
 
+**Chosen layout:** _(the demo layout the user picked, the edits they asked for, and where the demo lives)_
+
 ## 5. Accessibility baseline
 
 - Input text at least 16 px; touch targets at least 44 × 44 px.

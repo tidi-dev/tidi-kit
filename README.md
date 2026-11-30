@@ -34,6 +34,68 @@ profile from the committed `CLAUDE.md` and plan.
 **Known limit:** the script only adds files. To pull later kit changes into an existing project, diff it
 against the kit for now (`diff -r ~/tidi/tidi-kit/.claude .claude`). An `--update` mode can come later.
 
+## How to use it
+
+The short version: describe the work, say yes, approve the plan, then let Claude build. You approve before
+anything changes in your project, and again before anything is committed.
+
+**Step 1: Write the prompt.** Run `/prompt` with your rough idea, or with the path to a TXT file of notes:
+`/prompt add a usage dashboard to the tenant settings page` or `/prompt notes.txt`. Claude rewrites it into a
+clear, complete prompt and saves it as `.claude/.prompt/<name>.txt`. Read it, and edit the file if something is
+wrong.
+
+**Step 2: Settle what is unclear (only if something is).** If the requirements or direction are not settled, say
+"brainstorm this". Claude asks one question at a time, compares two or three approaches, and writes a design doc
+(`plans/<YYMMDD-HHMM>-<topic>/design.md`) for you to approve. If the prompt already says everything that matters,
+skip this step.
+
+**Step 3: Say `yes` to start writing the plan.** Claude reads the saved prompt and writes a plan in
+`plans/<YYMMDD-HHMM>-<name>/` (`plan.md`, plus one file per phase). It writes no code yet.
+
+**Step 4: Approve the plan.** Read `plan.md`. Ask for changes, or approve it. Nothing is built until you do.
+
+**Step 5: Pick a layout (UI, UX and layout work only).** Before any component or page code, Claude builds about
+three throwaway demo layouts (static HTML). Open them, pick one, or ask for edits.
+
+**Step 6: Let Claude build, phase by phase.** Each phase is built test first, independent tasks in parallel, and
+`tailor` reviews it. No e2e or Playwright runs during this, not even after a phase.
+
+**Step 7: Final checks.** The plan's last two phases are named, not numbered:
+- `test-phase` (UI work only) runs only the e2e specs the plan names, once.
+- `guard-phase` (always): `tailor` simplifies the code; then `tailor` and `codex-reviewer` review it at the same
+  time, independently. Claude compares the two reports, fixes once, and shows you both verdicts. Codex also
+  checks that nothing was misunderstood between your prompt, the design, the plan and the code, and anything about
+  what you meant comes to you, not to Claude.
+
+**Step 8: Commit.** `/commit` picks the commit type and summary from the changes (you can pass your own, `/commit feat add search page`), commits and opens a PR; `/draft-commit` commits on a new branch
+and pushes it, with no PR. Nothing is committed before you ask.
+
+**Other entry points and helpers**
+- `/make <task>`: plan a task without `/prompt` (it calls the `brainstorm` skill if the task is unclear).
+- `/kickoff`: start a new project from `prompt.txt` (see "The flow for a new project").
+- `/guard`: run the same final checks on whatever you have changed, at any time.
+- `researcher` (web research during brainstorm), `planner` (write a long plan in its own context, from an
+  approved design or prompt) and `docs-manager` (bring the docs in line with the code after a change). Ask for
+  them by name.
+
+### Example: add a usage dashboard
+
+1. You run `/prompt add a usage dashboard to the tenant settings page: monthly API calls as a chart, last 30
+   days, admins only`. Claude saves `.claude/.prompt/add-tenant-usage-dashboard.txt` and asks for a **yes**.
+2. You are not sure who counts as an admin, so you say "brainstorm this". Claude asks who counts as an admin and
+   where the numbers come from, compares two approaches, and you approve `design.md`.
+3. You reply **yes**. Claude writes the plan: a `Layout choice` phase, a usage API phase, a dashboard UI phase,
+   then `test-phase` and `guard-phase`.
+4. You read `plan.md` and approve it.
+5. Claude shows three demo layouts: a chart on top, cards with a table, a side summary. You answer "second one,
+   with a bigger chart".
+6. Claude builds the API and the UI side by side against an agreed contract. `tailor` reviews each phase. No
+   Playwright runs.
+7. `test-phase` runs only `dashboard.spec.ts`. In `guard-phase`, both reviewers flag a missing tenant check, and
+   Claude fixes it. Codex's requirement check says "last 30 days" was built as "this calendar month"; Claude asks
+   you which you meant instead of guessing.
+8. You run `/commit`. It picks `feat` and a summary like `add tenant usage dashboard`, and opens the PR.
+
 ## The flow for a new project
 
 | # | Step | Who | Output |
@@ -51,12 +113,14 @@ against the kit for now (`diff -r ~/tidi/tidi-kit/.claude .claude`). An `--updat
 - it never writes app code, installs packages, commits or pushes.
 
 **After `/kickoff`:**
+- for UI work, pick one of the three demo layouts first;
 - implement Phase 1 with `nextjs-fe-developer`, one task per agent, with independent tasks in parallel;
-- run `tailor` in review mode (or `/guard`) after each phase;
-- finish with the plan's last phase, always the Codex review (`codex-reviewer`);
+- run `tailor` in review mode after each phase, and no e2e;
+- run the plan's `test-phase` (UI work only), then its `guard-phase`: `tailor` simplifies, `tailor` and
+  `codex-reviewer` review in parallel, then one reconciled fix pass;
 - commit with `/commit`.
 
-**Codex:** `codex-reviewer`, the plans' last phase and `/guard` use the OpenAI Codex CLI (`codex`, logged in)
+**Codex:** `codex-reviewer`, the plans' `guard-phase` and `/guard` use the OpenAI Codex CLI (`codex`, logged in)
 and the `codex@openai-codex` plugin. Check with `/codex:setup`. Without Codex, `/guard` still runs `tailor`
 alone.
 
@@ -64,12 +128,15 @@ alone.
 
 | Path | What it is |
 |---|---|
-| `.claude/agents/nextjs-fe-developer.md` | Generic React/Next.js implementer. Holds the mandatory UI rules; its Project profile is filled in at step 6. |
+| `.claude/agents/nextjs-fe-developer.md` | Generic React/Next.js implementer. Holds the mandatory UI rules, builds demo layouts before any UI code, and never runs e2e while coding; its Project profile is filled in at step 6. |
 | `.claude/agents/tailor.md` | Simplify-then-review agent. Reads the project's `CLAUDE.md` and `.claude/rules/*`. |
-| `.claude/agents/codex-reviewer.md` | Read-only second-opinion review by OpenAI Codex. The last phase of every plan and the second reviewer in `/guard`. |
+| `.claude/agents/codex-reviewer.md` | Read-only review by OpenAI Codex. Checks the whole chain (your prompt, the design, the plan, the code) for misunderstandings, which is more than `tailor` does. Runs in every plan's `guard-phase` and as the second reviewer in `/guard`. |
 | `.claude/agents/git-manager.md` | Branch + PR commits. Never pushes to `main`; no AI attribution. |
-| `.claude/commands/` | `/kickoff`, `/make` (plan a task), `/guard` (quality gate: `tailor`, then Codex), `/commit`, `/draft-commit`. |
-| `.claude/skills/` | `brainstorm`, `writing-plans` (with `templates/`), `test-driven-development`, `verification-before-completion`, `systematic-debugging`, `writing-skills`, the `ponytail` set, the two `vercel-*` skills, `cloudflare`, `prompt`. |
+| `.claude/agents/planner.md` | Turns an approved design into a plan by following `writing-plans`, in its own context. Never implements. |
+| `.claude/agents/researcher.md` | Sourced, ranked research with a report, following the `research` skill. Read-only except the report. |
+| `.claude/agents/docs-manager.md` | Keeps `README.md`, `CLAUDE.md`, `DESIGN.md` and `docs/` in line with the code. Edits documentation only. |
+| `.claude/commands/` | `/kickoff`, `/make` (plan a task), `/guard` (quality gate: `tailor` simplifies, then `tailor` and Codex review in parallel, reconciled), `/commit`, `/draft-commit`. |
+| `.claude/skills/` | `brainstorm`, `research`, `writing-plans` (with `templates/`), `test-driven-development`, `verification-before-completion`, `systematic-debugging`, `writing-skills`, the `ponytail` set, the two `vercel-*` skills, `cloudflare`, `prompt`. |
 | `.claude/templates/` | `CLAUDE.template.md` and `DESIGN.template.md`: the skeletons `/kickoff` fills in and writes to the repo root as `CLAUDE.md` and `DESIGN.md`. `install.sh` copies `prompt.template.txt` to the root as `prompt.txt` instead. The `.template` names stop Claude Code from loading a skeleton as project instructions. |
 | `.claude/settings.json` | Deny rules for `.env`, key files, `~/.ssh` and `~/.aws`. |
 
@@ -81,7 +148,7 @@ alone.
 | `plans/<folder>/design.md` | The technical design: intent, goals, constraints, approaches, what you decided. | UI tokens. |
 | `plans/<folder>/plan.md` + phases | Global Constraints, Review Focus, tasks, tests. | Rationale (that's the design). |
 | `CLAUDE.md` | Stack, commands, architecture, review rules, workflow, secrets. | Requirements; it links to the plan. |
-| `DESIGN.md` | The visual identity (fixed by the kit), the project's UI choices, tokens, patterns, copy rules. | Business logic. |
+| `DESIGN.md` | The visual identity (fixed by the kit), the project's UI choices, the chosen layout, tokens, patterns, copy rules. | Business logic. |
 
 ## Changing the kit
 

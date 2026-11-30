@@ -151,6 +151,7 @@ For software engineering tasks, consider including these instructions when appro
 - Verify the implementation before reporting completion.
 - Avoid modifying unrelated files.
 - Do not claim tests passed without actually running them.
+- For layout, UX or UI work, tell Claude Code to build about three MVP demo layouts first (throwaway, static) and wait for the user to pick or edit one before writing any component or page code. Say that e2e or Playwright tests run last, only for the spec files of the changed UI, never during implementation and never the whole suite.
 
 These instructions should be adapted to the task rather than automatically appended to every prompt.
 

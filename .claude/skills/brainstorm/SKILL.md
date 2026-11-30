@@ -24,7 +24,7 @@ In an existing project, read what the request touches before your first message:
 - **One question per message**, one sentence, built on their last answer or on something you found. Plain words, their vocabulary, no process jargon.
 - **Describe before menu.** Open questions first; their own words carry intent that your options cannot. Offer a short list only if they are stuck. "Just guess" means propose something concrete.
 - **Ground to cover (territory, not a script):** what it is and why now, what success looks like, goals / non-goals / anti-goals, prior art, current state, the details they care about, and which build choices (platform, language, tools) are theirs and which they hand to you. Your own defaults go in the doc as your call, never as their agreement.
-- **Recon on offer.** When going further would help (deeper into code, their files, the web), say what you would look for and let them decide.
+- **Recon on offer.** When going further would help (deeper into code, their files, the web), say what you would look for and let them decide. Web research goes to the `researcher` agent: pass it the plan folder the design will use (`plans/<YYMMDD-HHMM>-<topic>/`, fixed now and reused when you save the design) so it writes its report there. It works in its own context and returns a recommendation and the report path to bring back into the conversation.
 - **Playback.** Each time one part is clear, describe it back in 200-300 words, then ask about the next part. Only what they said goes in as theirs; anything you filled in is marked as your proposal with the reason. End each playback by asking what is wrong or missing.
 - **Spike.** When a quick throwaway build is the cheapest way to learn, offer one. If they say yes, build it labelled throwaway, with minimal tests and no plan. Bring what it taught back into the conversation. Keeping it afterwards is a new request through the Gate.
 
@@ -40,6 +40,8 @@ Once you understand the goal, and before writing anything up:
 ## UI choices (anything with a user interface)
 
 The fixed identity in `.claude/templates/DESIGN.template.md` §1 always applies: never ask about it. Every row of its §2 "Project choices" is this project's to settle, after the approach is picked and before the doc. Take answers the brief already gives. Send the rest in one message as a table of your recommendations ending "Which of these do you want to change?". Rows they state or accept go under "What the user decided"; rows they hand over or leave alone go under "Builder calls". These become `DESIGN.md`.
+
+**Layout demos.** For any layout, UX or UI work, once those choices are settled, build about three MVP demo layouts as throwaway static HTML (labelled throwaway, no installs, no real data) and let the user pick one or edit it. Record the pick and the edits under "What the user decided". Component and page code waits for that choice.
 
 ## Size, then write
 
@@ -66,6 +68,6 @@ Update the doc, then hand it over with a short list of your calls. That is the o
 
 ## Gate
 
-Nothing gets built until the user approves the design doc (the short one for a small change, the full one for a project). Building means product code, scaffolding, installing dependencies, creating projects, or invoking an implementation skill. Reading and exploring are fine. Two exceptions: an approved spike, and a user who opted out of the questions (then this skill is done).
+Nothing gets built until the user approves the design doc (the short one for a small change, the full one for a project). Building means product code, scaffolding, installing dependencies, creating projects, or invoking an implementation skill. Reading and exploring are fine. Exceptions: an approved spike, the throwaway layout demos (see UI choices), and a user who opted out of the questions (then this skill is done).
 
 After approval the next step is the `writing-plans` skill, and no other skill.

@@ -1,16 +1,31 @@
 ---
 description: 🚀 Commit all changes and open a PR against main via the git-manager agent
-argument-hint: <type> <summary>  e.g. "feat add search page"
+argument-hint: [type summary]  optional, e.g. "feat add search page"; picked from the changes when omitted
 model: haiku
 ---
 
 Use the `git-manager` subagent to commit the current changes and open a pull request against `main`.
 
-**Arguments:** `$ARGUMENTS` — `<type> <summary…>`
-- `<type>`: conventional commit type — one of `feat`, `fix`, `chore`, `refactor`, `test`, `docs`, `ci`
-- `<summary>`: the rest of the arguments, a short lower-case summary (e.g. `add search page`)
+**Arguments:** `$ARGUMENTS` is optional: `<type> <summary…>`. **Never ask the user for them.**
+- **Given and valid** (`<type>` is one of `feat`, `fix`, `chore`, `refactor`, `test`, `docs`, `ci`, followed by a
+  summary): use them as they are.
+- **Missing or malformed:** pick them yourself from the changes (step 0), then pass both to `git-manager` in
+  its prompt.
 
-If either is missing or malformed, stop and ask the user — do not guess.
+**Step 0: pick the type and summary.** Run `git status --short` and `git diff HEAD --stat`, and read the diff as
+needed. The type is the one that fits the **most significant** change in the whole set; when the changes are mixed,
+the first rule that applies wins:
+
+1. A new capability: new agents, skills, commands, pages, endpoints or user-visible behaviour → `feat`.
+2. A bug fixed → `fix`.
+3. Code or files restructured with the same behaviour → `refactor`.
+4. Only documentation (`README.md`, `docs/`, other `*.md` not read by a tool) → `docs`.
+5. Only tests → `test`.
+6. Only CI or workflow files → `ci`.
+7. Everything else (dependencies, config, tooling, formatting, version bumps) → `chore`.
+
+The summary is lower case, at most about 60 characters, imperative, and says what the whole change does (for
+example `add planner, researcher and docs-manager agents`), not which files changed. No AI references.
 
 **Work context:** the git root of the current working directory.
 
@@ -37,4 +52,4 @@ If either is missing or malformed, stop and ask the user — do not guess.
 <only if the project's database migrations changed — one line per migration; otherwise omit the section>
 ```
 
-**IMPORTANT:** Do not start implementing or changing feature code — only stage, commit, push, and open the PR. Ask for confirmation only if the working tree is unexpectedly empty or the branch state is ambiguous.
+**IMPORTANT:** Do not start implementing or changing feature code — only stage, commit, push, and open the PR. Never ask the user anything. If the working tree is empty, or the branch state is ambiguous (the branch exists, no `origin`, a checkout conflict), stop, say what you found in one line, and commit nothing.

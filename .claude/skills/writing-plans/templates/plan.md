@@ -36,14 +36,15 @@
 
 ## Execution
 
-Before Phase 1: `CLAUDE.md`, `DESIGN.md` and the tailored `nextjs-fe-developer` agent exist (`/kickoff` steps 5–6). Implement with `nextjs-fe-developer`. Tasks whose `Depends on` are met run in parallel (one agent each, never two on the same file); the others run one at a time. after each phase, run the `tailor` agent in `review` mode and write its report to `reports/code-review-phase-<N>.md`; tick boxes as you go. The last phase is always the Codex review: the `codex-reviewer` agent reviews the whole change and writes `reports/codex-review.md`. Decisions made without the user go in `decisions-log.md`.
+Before Phase 1: `CLAUDE.md`, `DESIGN.md` and the tailored `nextjs-fe-developer` agent exist (`/kickoff` steps 5–6). Implement with `nextjs-fe-developer`. Tasks whose `Depends on` are met run in parallel (one agent each, never two on the same file); the others run one at a time. after each phase, run the `tailor` agent in `review` mode and write its report to `reports/code-review-phase-<N>.md`; tick boxes as you go. **No e2e runs after a build phase.** The two closing phases are named, not numbered: `test-phase` (UI work only: the named e2e specs, once) and `guard-phase` (always last: `tailor` simplifies; then `tailor` in `review` mode and `codex-reviewer` run at the same time, independently; the main session reconciles them and fixes once; reports `reports/code-review-guard.md`, `reports/codex-review.md`, `reports/guard-reconcile.md`). Decisions made without the user go in `decisions-log.md`.
 
 ## Phases
 
 <!-- Depends on: the phases this one really needs, or "none". Phases with no unmet dependency run in parallel
      (e.g. FE UI against the agreed API contract while BE builds the API). -->
 
-| # | Phase | Depends on | Status | File |
+| Phase | What | Depends on | Status | File |
 |---|---|---|---|---|
 | 1 | _( )_ | none | todo | [implementation-phase-1.md](implementation-phase-1.md) |
-| _N_ | Codex review (always last) | all phases | todo | [implementation-phase-_N_.md](implementation-phase-_N_.md) |
+| test-phase | Targeted e2e (UI work only; delete the row otherwise) | all numbered phases | todo | [test-phase.md](test-phase.md) |
+| guard-phase | simplify, then tailor + Codex review in parallel, reconcile, fix once (always last) | test-phase, or all numbered phases | todo | [guard-phase.md](guard-phase.md) |

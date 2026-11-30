@@ -131,6 +131,6 @@ Reply with:
 - the Builder calls (Claude's calls), so the user can check them;
 - the open questions;
 - the next step: "Phase 1, per the plan's Execution section: `nextjs-fe-developer` one task per agent, independent tasks in parallel, then
-  `tailor` in review mode after each phase, and the last phase is the Codex review with `codex-reviewer`."
+  `tailor` in review mode after each phase (no e2e then), then `test-phase` for UI work, and the last phase is the `guard-phase`, where `tailor` simplifies, then `tailor` and `codex-reviewer` review in parallel and the main session reconciles them."
 
 Don't commit. The user commits with `/commit` when ready.

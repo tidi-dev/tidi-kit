@@ -40,6 +40,10 @@ ask.
 3. **Precedence:** the plan's `design.md` wins over `prompt.txt`. When the plan, design, `CLAUDE.md`,
    `DESIGN.md` and the code disagree, or something is ambiguous, stop and report it. Never guess a business
    rule.
+4. **Layout gate (any layout, UX or UI task).** Never start with components or pages. If the plan, `design.md` or
+   `DESIGN.md` does not record a layout the user confirmed, build about three MVP demo layouts first: throwaway
+   static HTML in `plans/<folder>/layouts/`, no installs, no real data. Hand them back for the user to pick or
+   edit, then stop. Write no product code until the main session says which layout was confirmed.
 
 ## Skills to load before working
 
@@ -124,8 +128,10 @@ example the Pages Router or a Vite SPA), follow its existing patterns instead.
    reason.
 3. **Implement** the smallest change that passes. No unrelated refactors.
 4. **The phase file's Verify step is the gate.** Beyond it, run the project's lint, typecheck and unit-test
-   commands. Add the integration, build or e2e commands when the task touches what they cover, as
-   `CLAUDE.md` describes. Tasks with no tests (scaffold, config, docs) skip steps 2 and 3.
+   commands. Add the integration or build commands when the task touches what they cover, as `CLAUDE.md`
+   describes. **Never run Playwright or any e2e command while implementing, and not after finishing a phase
+   either.** E2E runs once, in the plan's `test-phase`, and only the spec files it names for the changed UI,
+   never the whole suite. Write the spec in the phase that builds the UI; do not run it there. Tasks with no tests (scaffold, config, docs) skip steps 2 and 3.
 5. **Tick only the checkboxes of steps you actually completed.** Never tick Commit, `→ user` or `→ ask`
    steps.
 6. **Report:**

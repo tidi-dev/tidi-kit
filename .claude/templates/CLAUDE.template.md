@@ -24,7 +24,7 @@ _(Framework, language, styling, data layer, auth, tests, CI/CD, hosting. Pinned 
 | Type check | _( )_ |
 | Unit tests | _( )_ |
 | Integration tests | _( )_ |
-| End-to-end tests (when the UI changed) | _( )_ |
+| End-to-end tests (last step only; run the spec files for the changed UI, never the whole suite) | _( )_ |
 | Build | _( )_ |
 | Other guards (bundle size, production config, …) | _( )_ |
 
@@ -55,7 +55,7 @@ _(Framework, language, styling, data layer, auth, tests, CI/CD, hosting. Pinned 
   _(Say whether merging deploys.)_
 - **Commits:** conventional commits (`feat:`, `fix:`, …), in English, with no AI attribution lines.
 - **Plans:** new work starts with `/make` (or `/kickoff` for a new project). Implement with
-  `nextjs-fe-developer`, one task per agent, with independent tasks (`Depends on` met) in parallel; after each phase, run `tailor` in review mode.
+  `nextjs-fe-developer`, one task per agent, with independent tasks (`Depends on` met) in parallel; after each phase, run `tailor` in review mode. No e2e or Playwright after a phase: it runs once, in the plan's `test-phase`, on the named specs only. The plan's last phase is the `guard-phase` (`tailor` simplifies, then `tailor` and `codex-reviewer` review in parallel and the main session reconciles them).
 - **Ask before:**
   - _(the remote commands: deploys, remote database, secrets, cloud CLIs)_;
   - `git push`;

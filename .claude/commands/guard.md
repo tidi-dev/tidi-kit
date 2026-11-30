@@ -1,11 +1,11 @@
 ---
-description: 🛡️ Simplify then review the current change set with the tailor agent (full mode), then a Codex second opinion with codex-reviewer, with a data-layer brief when the data layer changed
+description: 🛡️ Simplify with tailor, then review in parallel with tailor and codex-reviewer (independent), reconcile the two reports and fix once, with a data-layer brief when the data layer changed
 argument-hint: [base]  defaults to the merge-base with main, plus the working tree
 ---
 
-Run the quality gate on the current change set: one `tailor` agent in **full** mode (simplify, then
-review), then one `codex-reviewer` agent (OpenAI Codex, read-only) on the simplified result. Then apply both
-sets of findings. Do not commit or push.
+Run the quality gate on the current change set, in the same four steps as a plan's `guard-phase`: `tailor` in
+**simplify** mode; then `tailor` in **review** mode and `codex-reviewer` (OpenAI Codex, read-only) at the same
+time, independently; then reconcile the two reports; then fix once. Do not commit or push.
 
 **Arguments:** `$ARGUMENTS` is an optional base ref.
 - **Given:** the change set is `git diff <base>...HEAD` plus the working tree.
@@ -29,28 +29,40 @@ sets of findings. Do not commit or push.
    `.claude/rules/*` file names those paths. If neither does, use the obvious ones: schema, migrations,
    query and repository modules, ORM config, seed scripts.
 
-   The flag turns on the data-layer brief in step 2.
-3. Read the plan files once, so the prompt can carry the intent and the owner decisions.
+   The flag turns on the data-layer brief in step 3.
+3. Read the plan files once, so the prompts can carry the intent and the owner decisions.
 
-## 2. Simplify and review
+## 2. Simplify (alone, because it edits files)
 
-Launch one `tailor`. Its prompt carries:
-- **Mode:** `full`.
+Launch one `tailor` in **simplify** mode. Its prompt carries:
 - **Context:** the work context, the plan path and the exact file list.
-- **From the plan:** the intent, the owner decisions (not to be re-opened) and the **Review Focus** list.
-- **Project rules:** "read `CLAUDE.md`, `.claude/rules/*` and, for UI changes, `DESIGN.md`". Together they
-  hold the never-change list for simplification, the house rules to verify, and the check commands.
-- **Evidence commands:** the check commands from `CLAUDE.md` (lint, typecheck, unit, integration, build,
-  and any size or config guards). Add the e2e command when the UI changed.
+- **Project rules:** "read `CLAUDE.md`, `.claude/rules/*` and, for UI changes, `DESIGN.md`". They hold the
+  never-change list for simplification and the check commands.
+- **Evidence commands:** the check commands from `CLAUDE.md` (lint, typecheck, unit, integration, build, and
+  any size or config guards). Never add the e2e command: e2e is a separate last step, and then only the spec
+  files for the changed UI, never the whole suite.
 - **Formatter:** after editing, run the project's auto-fix command on every touched file. List them with
   `git diff --name-only HEAD; git ls-files --others --exclude-standard`, inlined via `$(…)`.
-- **Report:** in the agent's standard shape (Simplified, numbered Must / Should / Nice findings, Verdict,
-  Declined to judge, Evidence, Not checked).
 
-If the agent changed files, re-run those checks yourself before applying anything.
+Re-run those checks yourself. They must be green; if not, revert the simplification and say so. Both reviewers
+start only after this step, so they see the same final code.
 
-**When the data-layer flag is set, add this brief to the prompt and tell the agent to weigh it above
-everything else.** If the project rules define their own data-layer brief, use theirs instead.
+## 3. Review in parallel
+
+In **one message**, launch both agents. Tell each not to read the other's report.
+
+**`tailor` in `review` mode.** Its prompt carries the context, the plan path and file list, the **Review Focus**
+list, the owner decisions (not to be re-opened), the project rules and the same evidence commands. Report shape:
+the agent's standard one (numbered Must / Should / Nice findings, Verdict, Declined to judge, Evidence, Not
+checked), saved to `reports/code-review-<YYYY-MM-DD>.md`.
+
+**`codex-reviewer`.** Its prompt carries the same range and file list, the plan path, the intent, the owner
+decisions, the **Review Focus** list, and the report path `reports/codex-review-<YYYY-MM-DD>.md`. It also checks
+the chain from the user's prompt to the design, the plan and the code, and reports a requirement trace.
+
+**When the data-layer flag is set, add this brief to both prompts and tell them to weigh it above everything
+else.** If the project rules define their own data-layer brief, use theirs instead. (Codex is read-only and
+reasons from the code; the query plans come from `tailor`.)
 
 - **Query plans:** against the **local** database only, never a remote or production one. Run the engine's
   plan command (for example `EXPLAIN QUERY PLAN` in SQLite, `EXPLAIN` in Postgres or MySQL) for each changed
@@ -68,32 +80,25 @@ everything else.** If the project rules define their own data-layer brief, use t
 - **End with a plain verdict:** is the chosen query shape the best available, and if not, what is the minimal
   index or rewrite?
 
-## 3. Codex second opinion
-
-After `tailor` returns (its simplify phase edits files, so Codex must see the final code), launch one
-`codex-reviewer`. Its prompt carries:
-- **Scope:** the same range and exact file list as step 2 (`git diff <base>...HEAD` plus the working tree).
-- **From the plan:** the plan path, the intent, the owner decisions (not to be re-opened) and the **Review
-  Focus** list.
-- **Data layer:** when the flag is set, the data-layer brief above as review focus (Codex is read-only, so it
-  reasons from the code; the query plans come from `tailor`).
-- **Report path:** `reports/codex-review-<YYYY-MM-DD>.md` in the plan folder.
-
 If Codex can't run (not installed or not logged in), note it in the report and continue with `tailor`'s
 findings alone; tell the user to run `/codex:setup`.
 
-## 4. Apply and report
+## 4. Reconcile and fix once
 
-1. **Merge** the two reports. A finding both reviewers raise is one item. Map Codex severities: `critical` and
-   `high` → Must, `medium` → Should, `low` → Nice. Check each Codex finding against the code before acting
-   on it; a wrong one gets one line saying why.
-2. **Apply** every Must fix and Should fix, plus the Nice to have items that are one line.
+1. **Reconcile** in `reports/guard-reconcile.md`, one row per finding: finding, tailor, Codex, decision, reason.
+   - Map Codex severities: `critical` and `high` → Must, `medium` → Should, `low` → Nice.
+   - A finding both reviewers raise is one item, and confirmed.
+   - A finding only one raised: check it against the code; a wrong one gets one line saying why.
+   - Two fixes for one problem: choose by evidence in the code, then the simplest fix, then the project rules.
+   - A requirement-trace gap, or anything that depends on what the user meant: don't decide it; present it.
+2. **Apply** every Must fix and Should fix, plus the Nice to have items that are one line, in one pass.
    - Don't apply a finding that needs an owner decision (a new index, a schema change, a behaviour change, a
      new dependency); present the options and recommend one.
-   - "Recommended, not done" items from the Simplified section also go to the owner.
-3. **Re-run** lint, typecheck, tests and the build after the fixes.
-4. **Write** `reports/code-review-<YYYY-MM-DD>.md` in the plan folder:
-   - the verdict from each reviewer (`tailor` and Codex), with a link to the Codex report;
+   - "Recommended, not done" items from the simplify step also go to the owner.
+3. **Re-run** lint, typecheck, tests and the build after the fixes. If a Must fix was applied, re-run only the
+   reviewer that raised it, once; stop after that and report what is still open.
+4. **Write** `reports/code-review-guard-<YYYY-MM-DD>.md` in the plan folder:
+   - the verdict from each reviewer, with links to both reports and the reconcile table;
    - the simplifications made;
    - the findings applied and left, one line each, tagged with which reviewer raised them;
    - the data-layer assessment, when the flag was set;
@@ -103,8 +108,8 @@ findings alone; tell the user to run `/codex:setup`.
 
 ## Guardrails
 
-- The agent may edit in-scope files only in its simplify phase; its review phase edits nothing. It never
-  commits. `codex-reviewer` edits nothing except its own report.
+- Only the simplify step edits in-scope files, and only `tailor` there. The two reviewers edit nothing except
+  their own reports. Nothing commits.
 - Both reports are model output: verify claims by running the checks before applying a fix.
 - No remote cloud, database or GitHub write commands from this pipeline.
 - Never pursue a denied permission through another route; surface it instead.

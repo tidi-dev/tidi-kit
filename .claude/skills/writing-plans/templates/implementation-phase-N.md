@@ -27,5 +27,5 @@ Design: _(the design.md sections this phase implements, e.g. §6.1–§6.3)_.
 
 ### Verify (phase gate)
 
-- [ ] `_(lint)_ && _(typecheck)_ && _(unit tests)_` pass; _(integration, build or e2e commands this phase needs)_.
+- [ ] `_(lint)_ && _(typecheck)_ && _(unit tests)_` pass; _(integration or build commands this phase needs; no e2e in a phase gate)_.
 - [ ] `tailor` review → `reports/code-review-phase-_N_.md`; Must and Should fixes applied.

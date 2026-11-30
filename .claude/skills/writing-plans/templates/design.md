@@ -2,7 +2,7 @@
 
 **Status:** draft <!-- becomes "approved by the user on <YYYY-MM-DD>" at the approval gate -->
 
-Written by the `brainstorming` skill from `prompt.txt` and the conversation. This document wins over
+Written by the `brainstorm` skill from `prompt.txt` and the conversation. This document wins over
 `prompt.txt` where they differ.
 
 ## 1. Intent

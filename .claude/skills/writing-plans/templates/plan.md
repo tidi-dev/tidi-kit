@@ -10,7 +10,7 @@
 
 **Tech Stack:** _(key technologies and libraries, with major versions)_
 
-**Spec:** `plans/<folder>/design.md` (wins over `prompt.txt` where they differ). Executors read both, plus `CLAUDE.md` and `DESIGN.md`.
+**Spec:** `plans/<folder>/design.md` (wins over `BLUEPRINT.md` where they differ). Executors read both, plus `CLAUDE.md` and `DESIGN.md`.
 
 ## Global Constraints
 

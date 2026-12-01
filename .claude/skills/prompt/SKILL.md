@@ -39,6 +39,11 @@ Every finalized prompt MUST be saved as a new `.txt` file in the project's `.cla
 
 ## Workflow
 
+### 0. Blueprint gate (before anything else)
+
+Run the `blueprint-gate` skill (Check, Ask, Record, Proceed). Do not save any prompt file until the gate reports Proceed or Skip.
+Its questions come from the request you were given.
+
 ### 1. Understand the Input
 
 Determine whether the user provided direct text or a file path.

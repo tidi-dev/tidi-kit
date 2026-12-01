@@ -23,10 +23,15 @@ an isolated context and a short risk checklist that feeds the plan.
 
 ## 1. Gate (check before anything else)
 
+If `BLUEPRINT.md` exists at the git root, read it before anything else. It is the business context.
+
 The spec must be one of:
 
 1. `plans/<folder>/design.md` whose `Status` line says `approved by the user on <date>`;
 2. a saved prompt file the caller says the user approved.
+
+Exception, question-only mode: when the caller says the `blueprint-gate` skill called you in question-only mode,
+skip this gate, write nothing, and return the missing information as a list in your reply. No plan folder.
 
 A missing file, a `draft` or absent status or a vague request means: stop, write nothing, and tell the caller. If
 the user did approve the design, the caller records `approved by the user on <date>` in its Status line and calls

@@ -1,6 +1,6 @@
 # tidi-kit
 
-**Version:** 1.0.1 (see `VERSION`) · **Author:** Dai Ho <contact@daiho.tech>
+**Version:** 2.0.0 (see `VERSION`) · **Author:** Dai Ho <contact@daiho.tech>
 
 A Claude Code starter kit: the `.claude/` folder (agents, commands, skills and templates) every new project
 starts from, so nothing is copied by hand. Each third-party skill is a reviewed local copy pinned to a commit.
@@ -23,10 +23,10 @@ git clone <your tidi-kit remote> ~/tidi/tidi-kit
 - **Not copied:** `settings.local.json`, `.prompt/` and `worktrees/` never leave the kit.
 
 It also:
-- puts the `prompt.txt` skeleton at the repo root, unless a `prompt.txt` already exists;
+- copies the kit's skeletons only; `BLUEPRINT.md` is written at the repo root by the `blueprint-gate` skill;
 - adds `.claude/` to the project's `.gitignore`.
 
-Projects **don't commit** `.claude/`: it stays on your machine. Only this kit repo commits it. `prompt.txt`,
+Projects **don't commit** `.claude/`: it stays on your machine. Only this kit repo commits it. `BLUEPRINT.md`,
 `CLAUDE.md`, `DESIGN.md` and `plans/` are at the repo root and are committed. If a project's `.claude/` is lost
 (a fresh clone), run `install.sh` again, then `/kickoff`; it resumes at step 6 and rebuilds the agent's Project
 profile from the committed `CLAUDE.md` and plan.
@@ -39,7 +39,7 @@ against the kit for now (`diff -r ~/tidi/tidi-kit/.claude .claude`). An `--updat
 The short version: describe the work, say yes, approve the plan, then let Claude build. You approve before
 anything changes in your project, and again before anything is committed.
 
-**Step 1: Write the prompt.** Run `/prompt` with your rough idea, or with the path to a TXT file of notes:
+**Step 1: Write the prompt.** If `BLUEPRINT.md` is missing, `/prompt` first asks you a set of business questions (the same gate `/kickoff` and `/make` use). Then run `/prompt` with your rough idea, or with the path to a TXT file of notes:
 `/prompt add a usage dashboard to the tenant settings page` or `/prompt notes.txt`. Claude rewrites it into a
 clear, complete prompt and saves it as `.claude/.prompt/<name>.txt`. Read it, and edit the file if something is
 wrong.
@@ -72,7 +72,7 @@ and pushes it, with no PR. Nothing is committed before you ask.
 
 **Other entry points and helpers**
 - `/make <task>`: plan a task without `/prompt` (it calls the `brainstorm` skill if the task is unclear).
-- `/kickoff`: start a new project from `prompt.txt` (see "The flow for a new project").
+- `/kickoff`: start a new project from `BLUEPRINT.md` (see "The flow for a new project").
 - `/guard`: run the same final checks on whatever you have changed, at any time.
 - `researcher` (web research during brainstorm), `planner` (write a long plan in its own context, from an
   approved design or prompt) and `docs-manager` (bring the docs in line with the code after a change). Ask for
@@ -100,8 +100,8 @@ and pushes it, with no PR. Nothing is committed before you ask.
 
 | # | Step | Who | Output |
 |---|---|---|---|
-| 1 | Fetch the kit | you: `install.sh` | `.claude/`, `prompt.txt` skeleton |
-| 2 | Write the brief | you | `prompt.txt` |
+| 1 | Fetch the kit | you: `install.sh` | `.claude/` |
+| 2 | Answer the blueprint questions | you, through `/prompt`, `/kickoff` or `/make` | `BLUEPRINT.md` |
 | 3 | Clarify anything unclear, including the UI choices | `/kickoff` → `brainstorm` | `plans/<YYMMDD-HHMM>-<slug>/design.md` |
 | 4 | Plan | `/kickoff` → `writing-plans` | `plan.md`, `implementation-phase-N.md` |
 | 5 | Project rules and design system | `/kickoff` | `CLAUDE.md`, `DESIGN.md` |
@@ -137,14 +137,14 @@ alone.
 | `.claude/agents/docs-manager.md` | Keeps `README.md`, `CLAUDE.md`, `DESIGN.md` and `docs/` in line with the code. Edits documentation only. |
 | `.claude/commands/` | `/kickoff`, `/make` (plan a task), `/guard` (quality gate: `tailor` simplifies, then `tailor` and Codex review in parallel, reconciled), `/commit`, `/draft-commit`. |
 | `.claude/skills/` | `brainstorm`, `research`, `writing-plans` (with `templates/`), `test-driven-development`, `verification-before-completion`, `systematic-debugging`, `writing-skills`, the `ponytail` set, the two `vercel-*` skills, `cloudflare`, `prompt`. |
-| `.claude/templates/` | `CLAUDE.template.md` and `DESIGN.template.md`: the skeletons `/kickoff` fills in and writes to the repo root as `CLAUDE.md` and `DESIGN.md`. `install.sh` copies `prompt.template.txt` to the root as `prompt.txt` instead. The `.template` names stop Claude Code from loading a skeleton as project instructions. |
+| `.claude/templates/` | `CLAUDE.template.md` and `DESIGN.template.md`: the skeletons `/kickoff` fills in and writes to the repo root as `CLAUDE.md` and `DESIGN.md`. `install.sh` does not create a root file; the `blueprint-gate` skill creates `BLUEPRINT.md` on first use. The `.template` names stop Claude Code from loading a skeleton as project instructions. |
 | `.claude/settings.json` | Deny rules for `.env`, key files, `~/.ssh` and `~/.aws`. |
 
 ## What each project document holds
 
 | File | Holds | Doesn't hold |
 |---|---|---|
-| `prompt.txt` | Your brief: the starting idea, in your words. | Decisions; the design wins over it. |
+| `BLUEPRINT.md` | Your business context: domain, users, rules, data and expected outputs, answered through the gate's questions. | Decisions; the design wins over it. |
 | `plans/<folder>/design.md` | The technical design: intent, goals, constraints, approaches, what you decided. | UI tokens. |
 | `plans/<folder>/plan.md` + phases | Global Constraints, Review Focus, tasks, tests. | Rationale (that's the design). |
 | `CLAUDE.md` | Stack, commands, architecture, review rules, workflow, secrets. | Requirements; it links to the plan. |

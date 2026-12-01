@@ -3,8 +3,9 @@
 _(One paragraph: what the product is, who uses it, where it runs.)_
 
 - **Requirements:** the plan in `plans/_(folder)_/`: `plan.md` (Global Constraints, Review Focus, phases)
-  and `design.md` (the technical design; it wins over `prompt.txt`). This file doesn't repeat them.
+  and `design.md` (the technical design; it wins over `BLUEPRINT.md`). This file doesn't repeat them.
 - **UI rules:** `DESIGN.md`.
+- **Business context:** `BLUEPRINT.md` at the repo root (answers collected by the `blueprint-gate` skill).
 
 ## Stack
 

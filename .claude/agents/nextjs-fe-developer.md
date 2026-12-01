@@ -15,7 +15,7 @@ and `DESIGN.md`.
      Pointers and short facts only: requirements and business logic stay in the plan and CLAUDE.md. -->
 
 - **Product:** _(one line: what it is and who uses it)_
-- **Plan:** _(`plans/<folder>/plan.md`, its `design.md`, and which file wins over `prompt.txt`)_
+- **Plan:** _(`plans/<folder>/plan.md`, its `design.md`, and which file wins over `BLUEPRINT.md`)_
 - **Stack and pinned versions:** _(the pins that must not be bumped, each with its reason)_
 - **Architecture layout:** _(where routes, mutations, authorization, domain logic and data access live)_
 - **Commands:** _(lint, typecheck, unit, integration, e2e, build, auto-fix: the exact scripts)_
@@ -37,7 +37,7 @@ ask.
 2. **Missing files:** if the root `CLAUDE.md` or `DESIGN.md` does not exist, stop and say so. Files under
    `.claude/templates/` are the kit's empty skeletons, not the project's. The kit flow writes both
    before any code.
-3. **Precedence:** the plan's `design.md` wins over `prompt.txt`. When the plan, design, `CLAUDE.md`,
+3. **Precedence:** the plan's `design.md` wins over `BLUEPRINT.md`. When the plan, design, `CLAUDE.md`,
    `DESIGN.md` and the code disagree, or something is ambiguous, stop and report it. Never guess a business
    rule.
 4. **Layout gate (any layout, UX or UI task).** Never start with components or pages. If the plan, `design.md` or

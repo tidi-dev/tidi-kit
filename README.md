@@ -4,7 +4,7 @@
 
 A Claude Code starter kit: the `.claude/` folder (agents, commands, skills and templates) every new project
 starts from, so nothing is copied by hand. Each third-party skill is a reviewed local copy pinned to a commit.
-Nothing is installed from the internet; see `.claude/skills/THIRD-PARTY-SKILLS.md`.
+Nothing is installed from the internet; each vendored skill's `PROVENANCE.md` records its upstream pin and local edits.
 
 ## Fetch the kit into a new project
 
@@ -154,7 +154,7 @@ alone.
 
 - **Skills and agents:** edit them with the `writing-skills` method (test first, with subagents, in a
   throwaway repo).
-- **Third-party skills:** vendor them only by a reviewed copy, recorded in `THIRD-PARTY-SKILLS.md` and a
-  `PROVENANCE.md`.
+- **Third-party skills:** vendor them only by a reviewed copy, recorded in that skill's own `PROVENANCE.md`
+  (upstream, pinned commit, license, local edits).
 - **Keep project text out:** no project names, domains or business rules in kit files. They belong in each
   project's `CLAUDE.md`, plan and `DESIGN.md`.

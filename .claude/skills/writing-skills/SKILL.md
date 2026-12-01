@@ -9,7 +9,7 @@ description: Use when creating new skills, editing existing skills, or verifying
 
 **Writing skills IS Test-Driven Development applied to process documentation.**
 
-**Skills here are per-repo:** they live in this repository's `.claude/skills/<skill-name>/` (local only; `.claude/` is gitignored). Third-party skills are vendored by manual copy after review and recorded in `.claude/skills/THIRD-PARTY-SKILLS.md`.
+**Skills here are per-repo:** they live in this repository's `.claude/skills/<skill-name>/` (local only; `.claude/` is gitignored). Third-party skills are vendored by manual copy after review and recorded in each skill's own `PROVENANCE.md`.
 
 You write test cases (pressure scenarios with subagents), watch them fail (baseline behavior), write the skill (documentation), watch tests pass (agents comply), and refactor (close loopholes).
 
@@ -384,7 +384,7 @@ Deploying untested skills = deploying untested code. It's a violation of quality
 - [ ] Supporting files only for tools or heavy reference
 
 **Deployment:**
-- [ ] Third-party or vendored content recorded in `.claude/skills/THIRD-PARTY-SKILLS.md`
+- [ ] Third-party or vendored content recorded in that skill's `PROVENANCE.md` (upstream, pinned commit, license, local edits)
 - [ ] Commit only when your human partner asks, on a branch with a pull request (never push to `main`)
 
 ## Discovery Workflow

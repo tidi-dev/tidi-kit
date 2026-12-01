@@ -31,7 +31,7 @@ installs anything, or tells the agent to fetch content at run time.
 1. **`SKILL.md`:**
    - **Paths:** the "personal skills live in `~/.claude/skills/`" paragraph and its links to `../using-superpowers/references/*` (not vendored) became a note that skills here are per-repo in `.claude/skills/`.
    - **Skill names:** two `superpowers:test-driven-development` references became the local `test-driven-development`.
-   - **Deployment checklist:** "Commit skill to git and push to your fork" and "Consider contributing back via PR" became two steps: record vendored content in `THIRD-PARTY-SKILLS.md`, and commit only when asked, on a branch with a PR.
+   - **Deployment checklist:** "Commit skill to git and push to your fork" and "Consider contributing back via PR" became two steps: record vendored content in the skill's own `PROVENANCE.md`, and commit only when asked, on a branch with a PR.
 2. **`references/testing-skills-with-subagents.md`:** one `superpowers:test-driven-development` became `test-driven-development`.
 3. **`references/discovery.md`, `flowcharts.md`, `bulletproofing.md`:** "Part of superpowers:writing-skills" became "Part of writing-skills".
 4. **`references/discovery.md`:** in the two cross-reference examples, `superpowers:` names became the local skill names.

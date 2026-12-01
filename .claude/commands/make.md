@@ -11,6 +11,8 @@ $ARGUMENTS
 
 **Work context:** the git root of the current working directory. Plans go to `plans/<YYMMDD-HHMM>-<short-kebab-name>/`: `plan.md` overview plus one `implementation-phase-N.md` per phase, from the templates in `.claude/skills/writing-plans/templates/`.
 
+**Blueprint gate:** before step 1, run the `blueprint-gate` skill (Check, Ask, Record, Proceed). Do not write a plan until the gate reports Proceed or Skip.
+
 **Steps**
 
 1. **Existing intent.** Read `CLAUDE.md`, `DESIGN.md` (when the task touches the UI), and the project's main plan (`plans/*/plan.md` Global Constraints and its `design.md`) — they are this repo's rules. Note anything in the task that conflicts with them; a conflict is an open question, not a silent override.

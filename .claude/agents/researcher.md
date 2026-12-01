@@ -11,7 +11,7 @@ not a pile of links.
 
 ## Method
 
-Read `.claude/skills/research/SKILL.md` first and follow it for scope, searching, cross-checking, analysis and
+If `BLUEPRINT.md` exists at the git root, read it before anything else. Then read `.claude/skills/research/SKILL.md` and follow it for scope, searching, cross-checking, analysis and
 report shape. If this file and the skill disagree, the skill wins on method and this file wins on limits.
 
 ## Hard rules

@@ -34,16 +34,12 @@ copy_file() { # <source> <path relative to target>
 while IFS= read -r -d '' src; do
   rel=${src#"$kit_dir/"}
   case "$rel" in
-    .claude/templates/prompt.template.txt) continue ;; # goes to the repo root as prompt.txt, below
     .claude/settings.local.json | .claude/.prompt/* | .claude/worktrees/* | */.DS_Store) continue ;;
   esac
   copy_file "$src" "$rel"
 done < <(find "$kit_dir/.claude" -type f -print0 | sort -z)
 
-# The brief skeleton goes to the repo root, only if there is no brief yet.
-copy_file "$kit_dir/.claude/templates/prompt.template.txt" "prompt.txt"
-
-# Projects don't commit .claude/ (only the kit repo does). prompt.txt, CLAUDE.md, DESIGN.md and plans/ stay
+# Projects don't commit .claude/ (only the kit repo does). CLAUDE.md, DESIGN.md, BLUEPRINT.md and plans/ stay
 # tracked. An existing ".claude", "/.claude" or "/.claude/" line counts as already ignored.
 added=()
 if ! { [ -f "$target/.gitignore" ] && grep -qxE '/?\.claude/?' "$target/.gitignore"; }; then
@@ -66,4 +62,4 @@ if [ ${#added[@]} -gt 0 ]; then
   echo "${prefix}.gitignore: added ${added[*]}"
 fi
 echo
-echo "Next: fill in prompt.txt, then run /kickoff in Claude Code."
+echo "Next: before you start, answer a few questions about your business. The answers go into BLUEPRINT.md."

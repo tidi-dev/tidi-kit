@@ -2,8 +2,8 @@
 
 **Status:** draft <!-- becomes "approved by the user on <YYYY-MM-DD>" at the approval gate -->
 
-Written by the `brainstorm` skill from `prompt.txt` and the conversation. This document wins over
-`prompt.txt` where they differ.
+Written by the `brainstorm` skill from `BLUEPRINT.md` and the conversation. This document wins over
+`BLUEPRINT.md` where they differ.
 
 ## 1. Intent
 
@@ -25,7 +25,7 @@ _(Two or three ways to build it, what each trades off, which one the user picked
 
 ## 5. What the user decided
 
-<!-- What the user stated (in the conversation or the brief) or explicitly accepted, marked
+<!-- What the user stated (in the conversation or the blueprint) or explicitly accepted, marked
      "(accepted proposal)", including their UI choices for DESIGN.md's table. What they handed to Claude or
      left without comment goes in §7. -->
 

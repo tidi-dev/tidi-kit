@@ -31,8 +31,8 @@ Avoid:
 ## 2. Project choices
 
 <!-- Settled with the user while planning (/kickoff step 3, the brainstorm skill): one message of
-     recommendations for the rows the brief leaves open.
-     Take an answer from prompt.txt when it gives one. "Source" is "user", "prompt.txt", "Claude's call",
+     recommendations for the rows the blueprint leaves open.
+     Take an answer from BLUEPRINT.md when it gives one. "Source" is "user", "BLUEPRINT.md", "Claude's call",
      or a mix such as "user (warm), Claude's call (hex values)". -->
 
 | Choice | Decision | Source |

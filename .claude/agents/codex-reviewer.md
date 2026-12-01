@@ -76,7 +76,7 @@ Take it from the request, first match wins:
 
 Check the targets exist. If there is nothing to review, say so and stop.
 
-**Find the user's prompt,** first match wins: the path in the plan's `Spec` line or `design.md` header; `prompt.txt`
+**Find the user's prompt,** first match wins: the path in the plan's `Spec` line or `design.md` header; `BLUEPRINT.md`
 at the repo root; a `.claude/.prompt/*.txt` file the plan or design names; the request text itself. If none exists,
 write "prompt: not found" in the report and check links 2 to 4 only.
 

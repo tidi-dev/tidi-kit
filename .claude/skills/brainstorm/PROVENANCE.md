@@ -23,3 +23,5 @@ come from a local comparison that is not in the repo. No text from other project
 - Design doc at `plans/<YYMMDD-HHMM>-<topic>/design.md`, not committed. The handoff names the local `writing-plans` skill.
 - The UI choices step feeds `.claude/templates/DESIGN.template.md` §2.
 - The project design doc starts from `writing-plans/templates/design.md`.
+- Added a "Read first" section: if `BLUEPRINT.md` exists at the git root, read it before anything else.
+- Added one line: when `blueprint-gate` calls in question-only mode, ask only its batch and skip the design doc.

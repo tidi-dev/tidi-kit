@@ -7,6 +7,13 @@ description: "Use when a feature, component, behaviour change or technical decis
 
 Find out what the user wants and why before anything is built. Your belief about their intent is thinner than it feels; good questions fill it in.
 
+## Read first
+
+If `BLUEPRINT.md` exists at the git root, read it before anything else. It holds the business context, so do not ask
+about anything it already answers.
+
+When `blueprint-gate` calls you in question-only mode, ask only its batch of questions and skip the design doc.
+
 ## Skip or start
 
 - Everything that matters is already in the request ("make the icon cornflower blue"): do it and say what you did. No design doc.
@@ -39,7 +46,7 @@ Once you understand the goal, and before writing anything up:
 
 ## UI choices (anything with a user interface)
 
-The fixed identity in `.claude/templates/DESIGN.template.md` §1 always applies: never ask about it. Every row of its §2 "Project choices" is this project's to settle, after the approach is picked and before the doc. Take answers the brief already gives. Send the rest in one message as a table of your recommendations ending "Which of these do you want to change?". Rows they state or accept go under "What the user decided"; rows they hand over or leave alone go under "Builder calls". These become `DESIGN.md`.
+The fixed identity in `.claude/templates/DESIGN.template.md` §1 always applies: never ask about it. Every row of its §2 "Project choices" is this project's to settle, after the approach is picked and before the doc. Take answers the blueprint already gives. Send the rest in one message as a table of your recommendations ending "Which of these do you want to change?". Rows they state or accept go under "What the user decided"; rows they hand over or leave alone go under "Builder calls". These become `DESIGN.md`.
 
 **Layout demos.** For any layout, UX or UI work, once those choices are settled, build about three MVP demo layouts as throwaway static HTML (labelled throwaway, no installs, no real data) and let the user pick one or edit it. Record the pick and the edits under "What the user decided". Component and page code waits for that choice.
 

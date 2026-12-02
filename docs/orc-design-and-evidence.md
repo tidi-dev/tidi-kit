@@ -22,7 +22,7 @@ given), **NOT RUN**, **UNSUPPORTED** (the platform does not offer it).
 | Hook `git-secret-guard.sh` | KEEP | Nothing |
 | `.claude/settings.json` | EXTEND | Added: Agent Teams flag, `crossSessionInbound: "refuse"`, deny `ListAgents`, the kit's hooks. Existing deny rules untouched |
 | `install.sh` | EXTEND | Now a thin wrapper around `install.py`. Same add-only behaviour, plus settings merge, update, rollback, uninstall |
-| `po`, `ba`, `developer` agents; `orc` skill; `.tidi/`; `dashboard/`; these docs | CREATE | Original work. Nothing was copied from another project |
+| `po`, `ba`, `developer` agents; `orc` skill; `.tidi/`; `dashboard/` (since moved to `tidi-claude-watch`); these docs | CREATE | Original work. Nothing was copied from another project |
 
 **One conflict to know about.** The brief for this work says no external skill may be copied into the kit. The
 kit already contained reviewed, pinned copies of third-party skills, each with a `PROVENANCE.md`. They were
@@ -113,7 +113,7 @@ Trade-offs made on purpose:
 | Ledger, gates, hook (payload shapes captured from real runs) | 36 | PASS | `python3 -m unittest discover -s .tidi/tests -p test_tidi_local.py` |
 | Codex audit runner against a fake `codex` (not installed, not logged in, API-key login, API key in the environment, FAIL routing, usage limit, bad output, timeout, round limit, stale after a code change) | 9 | PASS | `… -p test_codex_audit.py` |
 | Installer in temporary folders (dry run, preserve, merge, conflicts, repeat, two projects, update, rollback, uninstall, kit removed) | 12 | PASS | `… -p test_install.py` |
-| Dashboard (registry, same-name projects, views, privacy, malformed log, install script) | 18 | PASS | `python3 -m unittest discover -s dashboard/tests` |
+| Dashboard (registry, same-name projects, views, privacy, malformed log, install script) | 18 | PASS | `python3 -m unittest discover -s tests` in `tidi-claude-watch` (moved there after 2.2.0) |
 
 ### Live runs (real Claude Code sessions in throwaway sandbox projects)
 
@@ -206,7 +206,7 @@ answers from a prepared script; every line it typed is logged. The harness is no
 
 | Test | Result | Evidence |
 |---|---|---|
-| Real PO/BA and reviewer/developer messages appear, with attempted / sent / answered | PASS | Captures in `docs/dashboard.md` are from live runs |
+| Real PO/BA and reviewer/developer messages appear, with attempted / sent / answered | PASS | Captures in `tidi-claude-watch/docs/dashboard.md` are from live runs |
 | Status grounded in the ledger; unknown shown as unknown | PASS | `UNAVAILABLE`, `unknown`; tests assert no invented values |
 | One renderer, two projects, nothing installed per project | PASS | Run from the kit folder against both sandboxes |
 | Detail view shows one project; overview has no message text | PASS | Tests |
@@ -214,7 +214,7 @@ answers from a prepared script; every line it typed is logged. The harness is no
 | Closing the dashboard does not affect agents | PASS | It was opened and closed during a live run; it holds no lock and writes nothing |
 | Laptop install script | PASS in a temporary folder | **Not installed on this laptop**: that needs your go-ahead. `tidi` is free as a command name here |
 | iTerm2 guidance | PARTLY VERIFIED | Version and tab-bar setting read from this laptop (already "Left"). Menu paths and shortcuts are from iTerm2's documentation and were not pressed |
-| CPU and memory | PASS (measured) | About 0.3 to 0.5 % CPU and 17 MB; method in `docs/dashboard.md` |
+| CPU and memory | PASS (measured) | About 0.3 to 0.5 % CPU and 17 MB; method in `tidi-claude-watch/docs/dashboard.md` |
 
 ## 6. Check the one blocked test yourself (five minutes)
 

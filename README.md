@@ -1,11 +1,15 @@
 # tidi-kit
 
-**Version:** 2.1.0 (see `VERSION` and `CHANGELOG.md`) · **Author:** Dai Ho <contact@daiho.tech>
+**Version:** 2.2.0 (see `VERSION` and `CHANGELOG.md`) · **Author:** Dai Ho <contact@daiho.tech>
 
 A Claude Code starter kit: the `.claude/` folder (agents, commands, skills and templates) and the `.tidi/` folder
 (the `/orc` team workflow's config and scripts) every new project starts from, so nothing is copied by hand.
 Each project gets its own independent copy. Projects never share agents, state or messages. Each third-party skill is a reviewed local copy pinned to a commit.
 Nothing is installed from the internet; each vendored skill's `PROVENANCE.md` records its upstream pin and local edits.
+
+![tidi-kit AI agent architecture: orchestration, PO, BA, BE and FE developers, reviewer, writer and an independent Codex auditor, with feedback loops](assets/tidi-kit-architecture-native-4k.png)
+
+*The architecture at a glance. A [scalable SVG version](assets/tidi-kit-architecture-vector.svg) is also available.*
 
 ## Fetch the kit into a new project
 

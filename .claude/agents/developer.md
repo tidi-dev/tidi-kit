@@ -1,6 +1,6 @@
 ---
 name: developer
-description: Stack-neutral implementer. Use for implementation work in any project that has no stack-specific implementer agent - one approved task at a time, test first, following the project's CLAUDE.md. On an /orc team it asks the Business Analyst (ba) when the plan is unclear and hands its work to the reviewer directly. In a React or Next.js project prefer nextjs-fe-developer.
+description: Stack-neutral implementer. Use for implementation work in any project that has no stack-specific implementer agent - one approved task at a time, test first, following the project's CLAUDE.md. On an /orc team it asks the Business Analyst (ba) when the plan is unclear and hands its work to the reviewer directly. General fallback: for clearly server-side work prefer be-developer, for browser-side work prefer fe-developer (or nextjs-fe-developer in a tailored React or Next.js project).
 model: sonnet
 tools: Read, Write, Edit, Bash, Glob, Grep, SendMessage
 ---

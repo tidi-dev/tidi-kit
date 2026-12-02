@@ -8,7 +8,8 @@ you can check; do not move on while it is open.
 1. **Blueprint.** Run the `blueprint-gate` skill and continue only when it reports Proceed or Skip.
 2. **Plan folder.** Choose `plans/<YYMMDD-HHMM>-<short-kebab-name>/` (local time; get it with a plain
    `date +%y%m%d-%H%M` and then type the folder name out) and record it with the names you will use:
-   `tidi wf set --plan-dir plans/<folder> --roster po,ba,developer,reviewer`.
+   `tidi wf set --plan-dir plans/<folder> --roster po,ba,<the developers you will use>,reviewer`
+   (see "Which developer" below; for example `po,ba,be-developer,fe-developer,reviewer`).
    Keep every `tidi` command plain: one command per call, no `$(…)`, no `${…}`, no `&&` chains. Plain
    commands pass permission checks quietly; clever ones stop and ask the user.
 3. **Level 3 and 4: research first.** Start the `researcher` agent as an ordinary subagent (no `name`) with
@@ -26,7 +27,9 @@ type and the model from `tidi policy --level <n>`:
 |---|---|---|
 | `po` | `po` | |
 | `ba` | `ba` | |
-| `developer` | `developer`, or the project's own implementer (for React or Next.js: `nextjs-fe-developer`) | |
+| `be-developer` | `be-developer` | server-side tasks; runs everything in Docker |
+| `fe-developer` | `fe-developer`, or `nextjs-fe-developer` once `/kickoff` has tailored it | browser-side tasks |
+| `developer` | `developer` | only for tasks that are neither (scripts, CI, docs-as-code, config) or when no specialist fits |
 | `reviewer` | `tailor` | always in `review` mode |
 
 Every spawn prompt starts with this block, filled in, followed by one line that is specific to the role:
@@ -48,6 +51,33 @@ Things that are true about teammates, so plan for them:
 - The hook allows at most the configured number of *active* named workers. If a spawn is refused for the
   limit, wait for a worker to go idle and try again; do not work around it.
 - They do not survive `/resume` or a closed session. See "Resume".
+
+## Which developer
+
+Decide from the BA's task list (each task says its files and what it is), not from the request's wording alone.
+The aim is the fewest workers that keep the work correct.
+
+| Task is mostly | Start | Example |
+|---|---|---|
+| server: API, business logic, database, migration, backend test, container config | `be-developer` | "CRUD APIs for products", "fix transaction handling" |
+| browser: component, page, state, form, styling, accessibility, client rendering | `fe-developer` (or the tailored `nextjs-fe-developer`) | "responsive product page", "stop needless re-renders" |
+| both | both, with the contract owner named in the task list | "product APIs and UI" |
+| neither, or tiny | `developer`, or the lead for level 0 | scripts, CI, config, a docs typo |
+
+- Never start both specialists for a task that touches one side. Start the second only when its first task is
+  ready (for a full-stack feature, when the contract exists).
+- In a framework that mixes both sides in one app (Next.js, Nuxt, SvelteKit), split by responsibility: route
+  handlers and data access go to `be-developer`, components go to `fe-developer`. If a task cannot be split
+  cleanly, give it to one developer and say so.
+- A project whose `/kickoff` tailored `nextjs-fe-developer` keeps using it for UI. Do not run it and
+  `fe-developer` on the same task.
+- The worker limit (`limits.max_active_workers`, default 2) counts only *active* workers; idle teammates do
+  not count. A full-stack feature with `ba`, `be-developer`, `fe-developer` and `reviewer` stays within it
+  because they wait on each other. Raise the limit in `.tidi/config.json` only if spawns are refused.
+- Model: `sonnet` by default for both; `tidi policy` prints it. `haiku` (`routine_model`) only for formatting, text and
+  other repetitive low-risk edits. Escalate with
+  `tidi escalate --role be-developer|fe-developer --reason "<evidence>"` after two failed different
+  approaches or for the cases the agent file lists.
 
 ## Step 1: requirements and plan (PO and BA talk directly)
 
@@ -73,6 +103,7 @@ Things that are true about teammates, so plan for them:
    message `ba`: developers are ready, send the assignments.
 2. Default: one developer, tasks in dependency order. Run two developers at once only when the BA's task
    list says the tasks share no file and neither depends on the other; see "Parallel developers" first.
+   A back-end and a front-end task that share only a written contract is the usual safe pair.
 3. The developer works test-first, asks `ba` directly when the plan is unclear, and sends
    `IMPLEMENTATION_READY` to `reviewer` when the tasks are done. Start `reviewer` when the developer is close
    to done (it needs nothing before that), with the plan folder and the report path
@@ -142,7 +173,7 @@ Use two developers only when all of these hold: the BA's task list says the task
 depends on the other; the shared contract (types, routes, schemas) is already written; and the work is big
 enough that waiting matters.
 
-- Name them `developer-1` and `developer-2`, give each its own task ids and file list, and add
+- Name them `developer-1` and `developer-2` (or `be-developer-1`, `be-developer-2`, `fe-developer-1`, …), give each its own task ids and file list, and add
   `isolation: "worktree"` to each Agent call so each works in its own git worktree.
 - A worktree does not contain `.claude/` or `.tidi/` (they are not committed). Put the absolute path of this
   project in the spawn prompt and tell the developer to read the kit files and the plan from there.

@@ -1,6 +1,6 @@
 # tidi-kit
 
-**Version:** 2.2.0 (see `VERSION` and `CHANGELOG.md`) · **Author:** Dai Ho <contact@daiho.tech>
+**Version:** 2.2.1 (see `VERSION` and `CHANGELOG.md`) · **Author:** Dai Ho <contact@daiho.tech>
 
 A Claude Code starter kit: the `.claude/` folder (agents, commands, skills and templates) and the `.tidi/` folder
 (the `/orc` team workflow's config and scripts) every new project starts from, so nothing is copied by hand.
@@ -69,8 +69,8 @@ A kit file you customised in the project is kept and listed with a `diff` comman
 `/orc` sizes the task (level 0 to 4), starts only the agents that level needs, and lets them message each other
 directly with Claude Code's Agent Teams. A step counts as done only on evidence the kit recorded: a test that
 ran, or an approval the independent role really sent. Start with [docs/orc-guide.md](docs/orc-guide.md); it is
-written for someone new to all of this. The optional laptop dashboard and the iTerm2 layout are in
-[docs/dashboard.md](docs/dashboard.md); what was built, tested and left untested is in
+written for someone new to all of this. The optional laptop dashboard and the iTerm2 layout live in their own project, `tidi-claude-watch`
+(a sibling folder of this repo); what was built, tested and left untested is in
 [docs/orc-design-and-evidence.md](docs/orc-design-and-evidence.md).
 
 `/orc` sits beside the existing flow below. `/prompt`, `/make`, `/guard`, `/commit` and `/kickoff` work as
@@ -188,7 +188,6 @@ alone.
 | `.tidi/scripts/` | `tidi_local.py` (the workflow ledger and gates), `hook.py` (keeps messages inside the team, records them), `codex_audit.py` (the independent Codex audit). Python standard library only. |
 | `.tidi/tests/` | Tests for those scripts and for the installer (`python3 -m unittest discover -s .tidi/tests`). Not copied into projects. |
 | `install.sh`, `install.py` | The installer: add-only install, settings merge, `--update`, `--rollback`, `--uninstall`, `--dry-run`. |
-| `dashboard/` | `tidi`, the optional read-only laptop dashboard, with its install script and tests. Not copied into projects. |
 
 ## What each project document holds
 
@@ -206,8 +205,8 @@ alone.
   throwaway repo).
 - **Third-party skills:** vendor them only by a reviewed copy, recorded in that skill's own `PROVENANCE.md`
   (upstream, pinned commit, license, local edits).
-- **Scripts and the installer:** run `python3 -m unittest discover -s .tidi/tests` and
-  `python3 -m unittest discover -s dashboard/tests` before and after a change. Bump `VERSION` and add a
+- **Scripts and the installer:** run `python3 -m unittest discover -s .tidi/tests` before and after a change (the dashboard in `tidi-claude-watch`
+  has its own tests and reads this kit's `.tidi/` files, so run those too after changing a file format). Bump `VERSION` and add a
   `CHANGELOG.md` entry; then update projects one at a time with `install.sh --update`.
 - **Keep project text out:** no project names, domains or business rules in kit files. They belong in each
   project's `CLAUDE.md`, plan and `DESIGN.md`.

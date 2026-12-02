@@ -501,7 +501,7 @@ def main(argv=None):
     p.add_argument("--role", required=True); p.add_argument("--reason", required=True)
     p = sub.add_parser("status"); p.add_argument("--json", action="store_true")
     p = sub.add_parser("messages"); p.add_argument("-n", type=int, default=30)
-    sub.add_parser("statusline", help="one line for Claude Code's status line (opt-in, see docs/dashboard.md)")
+    sub.add_parser("statusline", help="one line for Claude Code's status line (opt-in, see docs/orc-guide.md)")
     a = ap.parse_args(argv)
     session = os.environ.get("CLAUDE_CODE_SESSION_ID")
     try:

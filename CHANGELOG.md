@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.2.1 (2026-12-02)
+
+Removed
+- The laptop dashboard (`dashboard/`, `docs/dashboard.md`) and its iTerm2 setup notes moved to their own project,
+  `tidi-claude-watch`. Nothing in a project's copy of the kit depended on it. The `statusline` command stays in
+  the kit; its short how-to is now in `docs/orc-guide.md`.
+
 ## 2.2.0 (2026-12-02)
 
 Added

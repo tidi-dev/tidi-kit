@@ -18,13 +18,14 @@ Think of a small building firm.
 - The **master kit** (this repository) is the firm's handbook. You improve it here.
 - Each **project copy** is a photocopy of the handbook that lives on one building site. The site crew reads
   its own copy, may scribble local notes in it, and never phones head office.
-- The **dashboard** is a window you can look through from the street. Looking changes nothing inside.
+- The **dashboard** (a separate project, `tidi-claude-watch`) is a window you can look through from the street.
+  Looking changes nothing inside.
 
 ```
    master kit (this repo)                    your laptop
    ┌──────────────────────┐                  ┌───────────────────────────┐
    │ .claude/  .tidi/     │  install.sh      │ tidi  (optional window)   │
-   │ dashboard/  docs/    │ ───────────┐     │ reads, never writes       │
+   │ docs/                │ ───────────┐     │ reads, never writes       │
    └──────────────────────┘            │     └───────▲──────────▲────────┘
                                        ▼             │ reads    │ reads
         ┌──────────────────────────────────┐   ┌─────┴──────────┴─────────────────┐
@@ -406,5 +407,16 @@ install.sh --uninstall /path/to/project          # remove the kit from this proj
 | You closed Claude Code mid-workflow | Teammates are gone; files and ledger remain | Reopen, `/orc resume` |
 | Dashboard shows `UNAVAILABLE` or `unknown` | That number could not be measured | Nothing: the dashboard never guesses |
 
-Dashboard and iTerm2 setup: [dashboard.md](dashboard.md). How the kit was built, what was tested and what was
+### Status line (optional)
+
+Claude Code can show one line at the bottom of its screen, filled from the ledger, for example
+`product-service | L2 review | 1 active | sonnet-5-5 | review CHANGES_REQUIRED`. It is off by default. To switch
+it on for one project, put this in that project's `.claude/settings.local.json` (a project can have only one
+status line, so keep yours if you already have one you like):
+
+```json
+{ "statusLine": { "type": "command", "command": "python3 .tidi/scripts/tidi_local.py statusline" } }
+```
+
+The laptop dashboard and the iTerm2 setup are in the separate project `tidi-claude-watch`. How the kit was built, what was tested and what was
 not: [orc-design-and-evidence.md](orc-design-and-evidence.md).

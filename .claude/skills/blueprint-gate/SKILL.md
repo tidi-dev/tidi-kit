@@ -22,6 +22,16 @@ remains, or §10 still holds an `Open` or `Proposed` item, or any of the eleven 
 not an answer), or §10 does not list every question marked `Open, see §10` or `Proposed, see §10`. A copy in a subfolder is not at the git root, so it counts as missing. When complete, skip Ask and Record and
 go to Proceed.
 
+**Fast path (simple demo).** When the request itself says it is a demo, a test of the workflow, or asks to keep
+it simple, and it involves no money movement, no personal or regulated data and no login beyond what the user
+names, do not run the helper agents and do not ask the long list. Ask at most five questions in one batch, each with
+a proposed default the user can accept: (1) who uses it and what they can do, (2) the main things it stores and
+their fields, (3) the stack, if the request does not name it, (4) what is out of scope, (5) anything that must not
+be built or touched. Write each section of `BLUEPRINT.md` from those answers; a section the user did not need
+reads `Simple demo: minimum scope, per the request (user)` and counts as answered. §10 still says `None` only when
+every proposed default was confirmed. If the user's answers show money, personal data or a login system, stop
+using the fast path and run the full Ask. Say in one line that the fast path was used.
+
 **Ask**. When incomplete, act as a senior business analyst with twenty years of discovery behind you. Your job is to
 collect everything needed to build the right product: the business, the requirements, the expected outcome, and how it
 should look. Ten generic questions are not enough. Build a complete question list from the request, in one batch,

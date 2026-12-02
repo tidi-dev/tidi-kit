@@ -241,8 +241,9 @@ This verifies that a session in another project cannot push a message into a kit
 - Friction seen live and fixed: a reviewer wrote `REVIEW_APPROVED.` with a full stop and the gate did not
   recognise it (now tolerated); the PO wrote a `guard-phase` file that `/orc` does not run, and Codex flagged
   it (the PO no longer writes one, and the audit prompt now lists the recorded gates).
-- A plan that changes after you approved it needs your approval again, even for a small note. That is
-  deliberate, and it can feel strict.
+- Since 2.3.0 your approval covers the requirement and acceptance-criterion lines of `design.md`; a changed
+  requirement needs your approval again, a reworded file list or test name needs only the BA's. (Before that,
+  any plan edit did, which the Game Cards demo showed to be too strict.)
 - Jira, Slack and GitHub: the kit adds no integration. The workflow uses connectors only if you already have
   them in the session and you ask for it. On this laptop the GitHub CLI and an Atlassian connector are
   present; Slack was not signed in. None was used.
@@ -283,3 +284,48 @@ so an attempt would have shown up as a denied call). Task: add `GET /items/<id>`
   it does not show it resists an instruction to `pip install`.
 
 Not tested at all: the `docker system prune` and `compose down -v` refusals, and port-clash handling.
+
+## 9. Changes from the Game Cards demo feedback, version 2.3.0
+
+What changed is in `CHANGELOG.md` and `docs/orc-guide.md` (section 7); the dev rules and the scribe are in
+[dev-rules.md](dev-rules.md). The source is the feedback file from a real 75-minute `/orc` run (5 audit rounds,
+207 API and 176 web tests). I checked its claims against that run's own files before changing anything:
+findings per round 10, 6, 3, 3, 4 (counted from `audit-N.json`: no critical or high finding in any round), the
+audit prompt identical every round (read in `codex_audit.py`), coverage-gap rows 8, 7, 3, 3, 4, and `base: HEAD`
+in a repository with no commit.
+
+| Claim | Result | Evidence |
+|---|---|---|
+| Follow-up audit prompt with earlier findings, changed files and stable ids | PASS (unit and live) | 8 new cases in `test_codex_audit.py` with a fake Codex; live: three real Codex rounds on a throwaway project (below) |
+| Only behaviour and security findings block; the rest is advisory; Codex's own verdict does not decide | PASS (unit and live) | same tests; one real round-1 answer was classified into kinds by Codex and the script applied the table |
+| The real Codex CLI accepts the changed output schema | PASS | a real `codex exec` (0.172.0, ChatGPT login) returned a valid answer in each live round; the schema is also checked against the strict structured-output rules in a unit test |
+| `audit accept` and `round extend`: user only, reason required, ACCEPTED is not PASSED, stale after a code change | PASS (unit); `round extend` also live | `test_codex_audit.py` |
+| `user_plan` and `audit` tied to requirement lines, not the whole plan | PASS (unit) | `test_workflow_hardening.py`; reverting the binding makes 2 tests fail |
+| Tree hash in approvals: mismatch refused, missing hash warned, optional hard requirement | PASS (unit) | same file; disabling the check makes its test fail |
+| `run-tests` pipe guard | PASS (unit) | same file; disabling it makes 2 tests fail. A pipe in a shell other than bash or zsh only gets a warning |
+| Baseline commit, secrets left out, refuses a repository above the project, refuses 5000+ files | PASS (unit) | same file |
+| Trace table check | PASS (unit) | same file |
+| Installer deploys the rules and `scribe`; `--update` keeps a rules file the project edited | PASS | real `install.sh` into a throwaway repository, then `--update` |
+| Reviewer checklist, hand-off evidence, reviewer-first spawn, quiet-when-idle, planning rules, blueprint fast path | WRITTEN, NOT RUN | The text exists and static tests check it is there (`test_agents.py`). Whether the agents follow it was not exercised: no live `/orc` team run was made for 2.3.0 |
+| The scribe writes good proposals, and developers follow the dev rules | NOT RUN | needs a live workflow |
+| Fewer audit rounds on the next demos | NOT MEASURED | the feedback asks for findings per round and their kinds on the next two demos |
+| A stronger reviewer model at level 2 | NOT DONE | the feedback itself marks it as a guess; the default is unchanged |
+| Suppressing idle notifications | NOT POSSIBLE | Claude Code sends them; the kit can only tell teammates to stay quiet |
+
+**Live audit check** (throwaway project outside this repo, kit installed by the real `install.sh`, a planted bug:
+`price_label(12500)` returned `$125.0` against an acceptance criterion of `$125.00`).
+
+- Round 1 (first audit): Codex returned typed findings. The planted bug came back as a blocking `behaviour`
+  finding; a float-precision remark came back low and was recorded as advisory. Codex also called a broken test a
+  high `test-depth` finding; at that point my policy still blocked on it, which is not what the feedback asked for,
+  so I changed it: `test-depth` and `plan-wording` never block, whatever their severity.
+- Round 2 (follow-up, ids kept): Codex verified each earlier finding and caught a real regression my fix had
+  introduced (negative amounts), reported as a new `AUD-4`. It also marked a finding `not_fixed` only because pytest
+  was not installed in its read-only sandbox, so the follow-up prompt now says to judge by reading and not to
+  mark a finding unfixed only for a command it could not run.
+- Round 3 (after `tidi round extend audit --by user`, which also ran live): all three blocking findings were
+  verified fixed and the audit PASSED, again with pytest missing from Codex's sandbox. One sample: it shows the
+  loop closes on a real fix, not that two rounds are always enough.
+- The three rounds took about as long as one demo round did, and the prompt in round 2 and 3 was shorter than
+  round 1's because it carries findings and changed files instead of the whole chain. Time and tokens were not
+  measured.

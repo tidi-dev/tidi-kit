@@ -36,6 +36,12 @@ keeping its sections. Put a line `**Version:** v1` under the Status line. In the
 - **Acceptance criteria** under each requirement: `AC-1.1`, `AC-1.2`, …. Each one is a check with an input and
   an expected result, so a test can be written from it. "Works correctly" is not a criterion.
 - **Edge cases** the request implies: empty input, duplicates, missing items, limits, who is allowed.
+- **One owner for each rule.** Do not write a requirement that makes two layers re-implement the same
+  validation ("the form repeats the server's rules"). Make the server the authority, show its messages, and keep
+  only trivial client checks; if both sides must validate, name one shared spec. Read the planning rules in
+  `.claude/rules/dev-rules.md` (P1 to P3).
+- **Scaffold choices** (the generator, major versions, the files it adds) are named in the plan, so a default
+  does not decide the stack. Operational and smoke steps are written non-destructive, with full commands.
 - **Assumptions,** each marked as yours, with the reason.
 
 Follow the `brainstorm` skill's method (`.claude/skills/brainstorm/SKILL.md`) for finding intent, but do not
@@ -45,7 +51,7 @@ talk to the user yourself: a question only the user can answer goes to the lead 
 
 Read `.claude/skills/writing-plans/SKILL.md` and its `templates/`, and write `plan.md` and the phase files the
 way they say. Every task names the requirement ids it implements, its files, its `Depends on` line and the test
-that proves it. Do not write a `guard-phase` file: on an `/orc` team the reviewer's approval and the independent Codex audit are the guard, and the lead records both as gates. Say that in one line at the end of `plan.md` ("Guard: done by the /orc review and audit gates"). If the skill files are missing, write a plain `plan.md` with
+that proves it and what would make that test fail. Do not write a `guard-phase` file: on an `/orc` team the reviewer's approval and the independent Codex audit are the guard, and the lead records both as gates. Say that in one line at the end of `plan.md` ("Guard: done by the /orc review and audit gates"). If the skill files are missing, write a plain `plan.md` with
 the same information.
 
 ## 4. Work with the team

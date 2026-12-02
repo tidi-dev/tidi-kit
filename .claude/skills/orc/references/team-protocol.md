@@ -10,8 +10,9 @@ directly. Nobody shouts across to the restaurant next door.
 
 1. **Only `SendMessage` reaches anyone.** Text you just write is invisible to the others.
 2. **Use the names in your spawn prompt.** Typical names are `po`, `ba`, `developer`, `reviewer`; the lead is
-   `main`. Send to one name at a time. Never use `ListAgents`, never message a name that is not in your spawn
-   prompt, and never contact another project or session.
+   `main`. The prompt lists every teammate of the workflow, the reviewer included. Send to one name at a time.
+   Never use `ListAgents`, never message a name that is not in your spawn prompt, and never contact another
+   project or session. If you need someone who is not listed, tell `main`; do not ask the lead to relay.
 3. **First line = what this is.** Start every message with one line in this shape, then the details:
 
    ```
@@ -32,6 +33,9 @@ directly. Nobody shouts across to the restaurant next door.
    open ids. Do not start another round on your own.
 9. **Requirements belong to the user.** Nobody changes what was asked without saying so. A real business
    question goes to `main` as `CLARIFICATION_REQUIRED`; the lead asks the user.
+10. **Quiet when idle.** Do not send a status that repeats your last hand-off, and do not announce that you are
+    waiting. A message is for something new: a hand-off, an answer, an approval, a blocker. When you finish a
+    turn with nothing new, send nothing and end the turn.
 
 ## Message types
 
@@ -49,6 +53,24 @@ directly. Nobody shouts across to the restaurant next door.
 | `FIX_COMPLETED` | developer → reviewer | each finding id answered, new revision, test output |
 | `REVIEW_APPROVED` | reviewer → developer and main | this exact revision passes review |
 | `BLOCKED` | anyone → main | cannot continue; why, and what would unblock it |
+
+## Hand-off evidence
+
+An `IMPLEMENTATION_READY` or `FIX_COMPLETED` message is checked against the code, so write it for that:
+
+1. **First line** carries the tree: `IMPLEMENTATION_READY | T-1 | tree:<hash> | round n`. Get the hash from
+   `python3 .tidi/scripts/tidi_local.py snapshot` after your last edit. A later edit means a new hash.
+2. **Claims are command output or `path:line`.** Paste the command and its real result for tests, typecheck,
+   lint and build, run from a clean state (no generated files you did not mean to keep). Never write "tsc
+   clean", "reverted" or "unchanged" from memory; if you did not run it, say "not run".
+3. **Tests can fail.** Name the mutation you tried (what you broke, which test went red, that you restored it).
+4. **Class sweep.** For every finding you answer, list what you swept: all fields, create and update, API and
+   UI, and the result. An answer that fixes only the reported instance is not an answer.
+5. **Say what moved.** If you changed a test or a file the reviewer already looked at, name it.
+
+`AUDIT_FAILED | AUD-1,AUD-2 | audit round n` (sent by the lead after the Codex audit) means: each id is a class
+of defect, not one line. Fix the class everywhere, then hand off with the evidence above. Findings the audit
+marked advisory are not in that message; fix them only when it is cheap.
 
 `AUDIT_PASSED` and `AUDIT_FAILED` come from the Codex audit. Codex is a separate program, not a teammate: the
 lead runs it and sends each finding to the role that owns it.
@@ -113,9 +135,12 @@ themselves, because a real person would not route that through the lead.
 ## Reviewer (`reviewer`)
 
 1. On `IMPLEMENTATION_READY`: review the real diff, the code around it and the tests. Run the tests yourself.
+   Then work through the reviewer checklist in `.claude/agents/tailor.md` ("Checklist before you approve on an
+   /orc team"): the trace table, the mutation checks, the dev rules, destructive plan steps, the class sweep.
 2. Problems found: `BUG_REPORTED` to `developer` with findings `REV-1`, `REV-2`, …, each with severity (Must
    fix, Should fix, Nice to have), the `path:line`, the concrete failing case and the fix you expect.
 3. On `FIX_COMPLETED`: check each fix in the code, run the tests again, and look for what the fix broke.
-4. When no Must fix is open: `REVIEW_APPROVED` to `developer` and to `main`, with the test command, its
-   result, and any Should fix items left open.
+4. When no Must fix is open and `tidi trace check` passes: `REVIEW_APPROVED | tree:<hash> | ...` to `developer`
+   and to `main`, with the test command, its result, and any Should fix items left open. The hash comes from
+   `tidi snapshot`, run just before you send.
 5. Never edit the code under review, and never approve because the developer says it is fixed.

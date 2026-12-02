@@ -1,5 +1,51 @@
 # Changelog
 
+## 2.3.0 (2026-12-03)
+
+From the Game Cards demo run (`tidi-kit-feedback.md`): the audit never converged (findings per round 10, 6, 3,
+3, 4, the last three mostly exotic inputs and test depth), approvals described old trees, and a wording-only
+plan edit undid the user's approval. Changes, in the order of the feedback's priority list:
+
+Changed
+- **Audit rounds.** The first audit is exhaustive and sorts each finding into `behaviour`, `security`,
+  `test-depth` or `plan-wording`. Later rounds are follow-ups: Codex gets the earlier blocking findings and the
+  files changed since, says for each whether it is fixed, checks for regressions, and reports something new only
+  if critical or high. Finding ids are numbered by the script and stay stable. Default `audit_rounds` is 2 (was 3).
+- **What blocks an audit** is decided by the script, not by Codex's own PASS or FAIL. Only `behaviour` and
+  `security` findings can block: critical or high in any round, medium in round 1, or one still not fixed; also a
+  requirement `gap` or `misread`. Low findings, every `test-depth` and `plan-wording` finding and `tests-thin`
+  coverage are advisory.
+- `user_plan` and `audit` are tied to the requirement and acceptance-criterion lines of `design.md` (plus code for
+  the audit), not to the whole plan. A reworded file list or test name makes the BA's approval stale, not the user's.
+- A review approval that cites `tree:<hash>` must match the code on disk (`gates.require_tree_hash` makes citing
+  it mandatory; the default only warns).
+- `run-tests` no longer records the exit code of `tail` for `bash -c "... | tail"`: pipefail is switched on for
+  bash and zsh, and other shells get a warning in the evidence.
+- The reviewer (`tailor`) works through a checklist on an `/orc` team: a trace table with a mutation for every
+  acceptance criterion, a check that tests can fail, the dev rules, destructive plan steps, the same defect's
+  siblings, and a cited tree hash. Developers' hand-offs carry command output, a tree hash, the mutation tried
+  and the class swept.
+- The reviewer is started before the developers (idle costs nothing), every spawn prompt lists every teammate,
+  and teammates are told not to send idle messages that repeat a hand-off.
+- PO and BA: no requirement that makes two layers re-implement one validation; scaffold choices named; the BA runs
+  the plan's operational steps and reports destructive ones.
+- The `blueprint-gate` has a fast path for a request that says it is a simple demo (at most five questions).
+
+Added
+- `tidi audit accept` and `tidi round extend`: only with `--by user` and a reason. The audit gate becomes
+  `ACCEPTED` (not `PASSED`), `wf done` prints the accepted findings, and nobody edits `config.json` to get past a limit.
+- `tidi snapshot` (tree hash), `tidi baseline` (a baseline commit, with a preview, `--yes`, secrets left out and
+  a refusal inside someone else's repository), `tidi trace check`, `tidi audit show`.
+- `wf start` saves a content snapshot, so a project without a commit still gets a correct change list.
+- `.claude/rules/dev-rules.md`, `dev-rules-be.md`, `dev-rules-fe.md` (the draft rules from the feedback) and the
+  `scribe` agent that proposes rule changes after a workflow, which the user approves. See `docs/dev-rules.md`.
+- Tests: `test_workflow_hardening.py`, new cases in `test_codex_audit.py` and `test_agents.py` (111 in all).
+
+Not done
+- Suppressing idle notifications: Claude Code sends them and the kit cannot stop them; only the protocol asks
+  teammates to stay quiet.
+- A stronger reviewer model at level 2, and measuring findings per round on the next demos: both still open.
+
 ## 2.2.1 (2026-12-02)
 
 Removed

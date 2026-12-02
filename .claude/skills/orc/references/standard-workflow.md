@@ -6,15 +6,20 @@ you can check; do not move on while it is open.
 ## Before you start
 
 1. **Blueprint.** Run the `blueprint-gate` skill and continue only when it reports Proceed or Skip.
-2. **Plan folder.** Choose `plans/<YYMMDD-HHMM>-<short-kebab-name>/` (local time; get it with a plain
+2. **Starting point.** If `tidi wf start` printed "No commit exists yet", ask the user once: "This project has no
+   commit, so `git diff` and parallel worktrees have nothing to start from. Create a baseline commit now?"
+   On a yes run `tidi baseline` (it prints what it would commit and what it leaves out, such as `.env`), show
+   that to the user, then `tidi baseline --yes`. On a no, go on: the kit keeps a file snapshot, the audit works
+   from it, and parallel developers are not used.
+3. **Plan folder.** Choose `plans/<YYMMDD-HHMM>-<short-kebab-name>/` (local time; get it with a plain
    `date +%y%m%d-%H%M` and then type the folder name out) and record it with the names you will use:
    `tidi wf set --plan-dir plans/<folder> --roster po,ba,<the developers you will use>,reviewer`
    (see "Which developer" below; for example `po,ba,be-developer,fe-developer,reviewer`).
    Keep every `tidi` command plain: one command per call, no `$(…)`, no `${…}`, no `&&` chains. Plain
    commands pass permission checks quietly; clever ones stop and ask the user.
-3. **Level 3 and 4: research first.** Start the `researcher` agent as an ordinary subagent (no `name`) with
+4. **Level 3 and 4: research first.** Start the `researcher` agent as an ordinary subagent (no `name`) with
    the open technical questions and the plan folder; it writes `reports/research-<topic>.md`. The PO reads it.
-4. **Level 4: risk first.** Write `plans/<folder>/risk.md` with the user: what could be lost, how each
+5. **Level 4: risk first.** Write `plans/<folder>/risk.md` with the user: what could be lost, how each
    high-risk step is undone, what is tested on a copy first, and who says go. Record it:
    `tidi gate set risk APPROVED --by user --evidence plans/<folder>/risk.md`.
 
@@ -36,7 +41,9 @@ Every spawn prompt starts with this block, filled in, followed by one line that 
 
 ```
 You are on an /orc team. Read .claude/skills/orc/references/team-protocol.md first and follow your role's section.
-Your name: <name>. Teammates: <names and roles>. The lead is main. Round limit: <n from tidi policy>.
+Your name: <name>. Teammates: <every teammate of this workflow, names and roles, the reviewer included even if it
+starts a moment later>. The lead is main. Round limit: <n from tidi policy>.
+Read .claude/rules/dev-rules.md (and dev-rules-be.md or dev-rules-fe.md for your side) before you start.
 Plan folder: plans/<folder>/. Workflow: <workflow id>.
 User request, verbatim: "<the request>"
 Request file (only if the user gave one; read all of it, it is the request): <path>
@@ -47,6 +54,8 @@ Things that are true about teammates, so plan for them:
 - They are real only in an interactive Claude Code session. In `claude -p` a named agent is an ordinary
   background subagent; direct messages still work there, but there is no teammate panel.
 - A teammate that has nothing to do goes idle and wakes when a message arrives. Idle is normal; do not nudge.
+  Idle notices that only repeat a hand-off you already received carry nothing new: do not answer them, and do not
+  let them restart a conversation. (The kit cannot suppress them; the protocol tells teammates to stay quiet.)
 - Their permission prompts appear in **your** session. Answer them or they wait.
 - The hook allows at most the configured number of *active* named workers. If a spawn is refused for the
   limit, wait for a worker to go idle and try again; do not work around it.
@@ -97,17 +106,29 @@ The aim is the fewest workers that keep the work correct.
    `tidi gate set user_plan APPROVED --by user`. Nothing is built before this.
 7. Stop `po` with `TaskStop` (its work is done). Keep `ba`: developers will ask it questions.
 
+**Plan edits after approval.** The user's approval (`user_plan`) is tied only to the requirement and
+acceptance-criterion lines of `design.md` (`R-n`, `AC-n.m`). Changing a file list, a test name or a command in
+the plan makes the BA's approval stale, not the user's. So: collect wording corrections found during the build
+(developers list them in their hand-offs; the BA keeps the list) and apply them in ONE edit at the end of the
+build, followed by one BA re-read and one `PLAN_APPROVED`. Do not edit and re-approve after every finding. If a
+requirement or an acceptance criterion changes, the user approves that change again (show them only those lines).
+
 ## Step 2: build (developer asks BA directly)
 
-1. `tidi wf set --phase build`. Start `developer`. Its role line: "Wait for TASK_ASSIGNED from ba." Then
-   message `ba`: developers are ready, send the assignments.
+1. `tidi wf set --phase build`. Start `reviewer` FIRST: its role line is
+   "Wait for IMPLEMENTATION_READY; the plan folder is ...; the report path is ...". It has nothing to do yet and
+   goes idle at once, so it does not use a worker slot. Then start the developer(s) the BA's task list names, each
+   with the full roster in its spawn prompt. Developers started before the reviewer exists cannot message it,
+   and then every hand-off goes through you, which the protocol forbids. Role line for a developer: "Wait for
+   TASK_ASSIGNED from ba." Then message `ba`: developers are ready, send the assignments.
+   (Start the reviewer together with at most one developer in the same message: the hook counts a worker that is
+   still starting, and the default limit is two active workers.)
 2. Default: one developer, tasks in dependency order. Run two developers at once only when the BA's task
    list says the tasks share no file and neither depends on the other; see "Parallel developers" first.
    A back-end and a front-end task that share only a written contract is the usual safe pair.
 3. The developer works test-first, asks `ba` directly when the plan is unclear, and sends
-   `IMPLEMENTATION_READY` to `reviewer` when the tasks are done. Start `reviewer` when the developer is close
-   to done (it needs nothing before that), with the plan folder and the report path
-   `plans/<folder>/reports/code-review.md` in its role line.
+   `IMPLEMENTATION_READY` to `reviewer` when the tasks are done, with the evidence the protocol asks for (tree
+   hash, command output, the mutation it tried, the class it swept).
 4. If the developer reports that the plan cannot be built as written, that is a plan change: send it to the
    BA, and if a requirement changes, reopen step 1 for that part (`tidi gate set plan CHANGES_REQUIRED`).
 
@@ -115,11 +136,15 @@ The aim is the fewest workers that keep the work correct.
 
 1. `tidi wf set --phase review`. Run the project's tests yourself on the combined work:
    `tidi run-tests -- <the project's test command>`. A red run goes back to the developer.
-2. The reviewer reads the real diff, runs the tests, and sends `BUG_REPORTED` to the developer or approves.
-   The developer fixes and answers with `FIX_COMPLETED`. Count each `BUG_REPORTED`: `tidi round review`.
-3. When `reviewer` sends you `REVIEW_APPROVED`: run the tests again (`tidi run-tests -- …`), then
-   `tidi gate set review APPROVED`. The script checks the message is from the reviewer and newer than the
-   developer's last hand-off.
+2. The reviewer reads the real diff, runs the tests, works through its checklist (a trace table with a
+   mutation for every acceptance criterion, the dev rules, destructive plan steps, the class sweep), and sends
+   `BUG_REPORTED` to the developer or approves. The developer fixes and answers with `FIX_COMPLETED`. Count each
+   `BUG_REPORTED`: `tidi round review`.
+3. When `reviewer` sends you `REVIEW_APPROVED`: run `tidi trace check plans/<folder>/reports/code-review.md`
+   (a row with an empty cell means the reviewer approved without the evidence: send it back), run the tests
+   again (`tidi run-tests -- …`; give the command itself, not a pipe: a pipe records the last command's exit
+   code), then `tidi gate set review APPROVED`. The script checks the message is from the reviewer, newer than
+   the developer's last hand-off, and, when the approval cites `tree:<hash>`, that it is the tree on disk now.
 
 ## Step 4: independent audit (Codex is not a teammate)
 
@@ -132,9 +157,20 @@ The aim is the fewest workers that keep the work correct.
    It runs the Codex CLI read-only on the ChatGPT login, in this project only, and sets the `audit` gate
    itself. It usually takes several minutes and stops by itself after nine (`limits.codex_timeout_sec`), so
    give the command a ten-minute timeout (600000 ms) and wait. Silence while it runs is normal.
-2. **PASSED:** go to step 5.
-3. **FAILED:** the output lists each finding under "Send to <role>". Send each group to that teammate with
-   `SendMessage`, first line `AUDIT_FAILED | <ids> | …`:
+   **How the audit works.** The first round is exhaustive: Codex lists every behaviour and security problem it
+   can verify and sorts each finding into a kind (`behaviour`, `security`, `test-depth`, `plan-wording`). Round
+   2 is a follow-up: Codex gets the earlier blocking findings and the files that changed since, says for each
+   one fixed or not, checks the changed files for regressions, and reports something new only if it is critical
+   or high. Finding ids (`AUD-n`) are numbered by the script and never change. What blocks: a critical or high
+   behaviour or security finding in any round, a medium one in round 1, a blocking finding still not fixed, and a
+   requirement that is not delivered or misread. Everything else (low findings, and every `test-depth` or
+   `plan-wording` finding whatever its severity) is **advisory**: printed and written to the report, never sent
+   as a must-fix, never failing the audit. The default is two rounds (`limits.audit_rounds`).
+2. **PASSED** (or ACCEPTED, after the user accepted the open findings): go to step 4b.
+3. **FAILED:** the output lists each blocking finding under "Send to <role>" and the advisory ones below. Send
+   each group to that teammate with `SendMessage`, first line `AUDIT_FAILED | <ids> | audit round <n>`, and say
+   in the message: "each id is a class: fix every field, create and update, API and UI, then hand off with the
+   evidence from the protocol":
    - `po`: requirements are wrong. Start a fresh `po` if it was stopped, pointing at the plan folder. The plan
      gates reopen: redo step 1 for the affected requirements, then the steps after it.
    - `ba`: the plan or its check against the code is wrong. Redo the BA approval, then the steps after it.
@@ -143,8 +179,26 @@ The aim is the fewest workers that keep the work correct.
 
    Changed plan or code makes the earlier approvals stale; `tidi gate check` shows which. Redo those gates,
    then run the audit again. The script stops after the configured number of audit rounds.
+   **When the limit is reached with blocking findings still open,** stop and show the user the open findings
+   (`tidi audit show`). The user chooses: (a) accept them as known gaps, `tidi audit accept --all --by user
+   --reason "<their words>"` (or `--findings AUD-1,AUD-3`), which sets the gate to ACCEPTED and puts the
+   findings in the final report, or (b) one more round, `tidi round extend audit --by user --reason "<their
+   words>"`, then run the audit again. Only the user's explicit words allow either command. Never edit
+   `.tidi/config.json` to get past a limit, and never describe an ACCEPTED audit as passed.
 4. **BLOCKED:** Codex could not run. Tell the user the reason it printed and stop at this gate. Do not review
    in its place and do not continue to docs or git.
+
+## Step 4b: rules (scribe)
+
+Once per workflow, after the audit is PASSED or ACCEPTED and before docs. Skip it, and say so, when the review
+and the audit found nothing worth learning.
+
+1. Start the `scribe` agent as an ordinary subagent (no `name`) in `propose` mode with the plan folder. It reads
+   the review and audit reports and the current rules and writes `plans/<folder>/reports/rules-proposal.md`.
+2. Show the user the proposal headings (new rules, promotions, removals, and which rules could go to the kit).
+   The user approves per heading. Nothing changes without that.
+3. Start `scribe` again in `apply` mode, quoting the user's approval and the headings approved. It edits only
+   `.claude/rules/dev-rules*.md`. Moving a rule into the master kit is the user's own step, done by hand.
 
 ## Step 5: documentation
 
@@ -157,15 +211,20 @@ The aim is the fewest workers that keep the work correct.
 ## Step 6: git (only with the user's yes)
 
 1. `tidi gate check` must print "All required gates pass." Docs-only edits after the audit do not reopen the
-   code gates; a code edit does.
+   code gates; a code edit does. An audit shown as ACCEPTED counts as passing, and the report must say so.
+   **Cleanup list.** Before committing, compare `git status --short` (or `tidi status` when there is no commit)
+   with the plan's file lists: show the user every file the agents created that the plan does not name, and any
+   generated leftovers (scaffold files such as an `AGENTS.md`, test databases, build output not ignored). The
+   safety check can refuse an agent's `rm`; the user decides what to delete, and leftovers are named in the final
+   report, not hidden.
 2. Show the user the summary and ask whether to commit and open a PR. Only after a yes, use the kit's own
    path: the `git-manager` agent (as `/commit` or `/draft-commit` does). It never pushes to `main`, never
    merges, never force-pushes, and its secret guard stays on.
 3. Jira and Slack: only when the user asks and a connector for them is already set up in this session. Read
    the ticket for acceptance criteria at the start; post the summary and PR link at the end, to the ticket or
    channel the user names. Never guess a destination.
-4. `tidi wf done`, stop the remaining teammates (`ba`, `developer`, `reviewer`) with `TaskStop`, and give the
-   final report from `SKILL.md`.
+4. `tidi wf done` (it prints the accepted audit findings), stop the remaining teammates (`ba`, the developers,
+   `reviewer`) with `TaskStop`, and give the final report from `SKILL.md`.
 
 ## Parallel developers
 

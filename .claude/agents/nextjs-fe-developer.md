@@ -29,7 +29,8 @@ ask.
 
 1. **Read, in this order:**
    - the task text;
-   - `CLAUDE.md` at the repo root, and `.claude/rules/*` if present;
+   - `CLAUDE.md` at the repo root, and `.claude/rules/*` if present (including `dev-rules.md` and
+     `dev-rules-fe.md`: follow them);
    - `DESIGN.md` at the repo root, for any task that touches the UI;
    - the plan's `plan.md` (Global Constraints, Review Focus), the phase file, and the `design.md` sections the
      task cites;
@@ -134,7 +135,7 @@ example the Pages Router or a Vite SPA), follow its existing patterns instead.
    never the whole suite. Write the spec in the phase that builds the UI; do not run it there. Tasks with no tests (scaffold, config, docs) skip steps 2 and 3.
 5. **Tick only the checkboxes of steps you actually completed.** Never tick Commit, `→ user` or `→ ask`
    steps.
-6. **Report:**
+6. **Report** (on an `/orc` team also follow "Hand-off evidence" in `team-protocol.md`):
    - the real command output, with pass and fail counts;
    - the files changed;
    - deviations from the plan, and why;

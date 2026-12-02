@@ -23,7 +23,7 @@ import tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tidi_local as T  # noqa: E402
 
-ROLES = ["po", "ba", "developer", "reviewer"]
+ROLES = ["po", "ba", "developer", "be-developer", "fe-developer", "reviewer"]
 SCHEMA = {
     "type": "object", "additionalProperties": False,
     "required": ["verdict", "summary", "coverage", "findings"],
@@ -94,7 +94,8 @@ OUTPUT: one JSON object matching the supplied schema.
 - coverage: one row per requirement in the request (status ok, gap or misread).
 - findings: id AUD-1, AUD-2, ...; `responsible_role` is who must act:
   po = the requirements are wrong or incomplete; ba = the plan or its validation against the code is wrong;
-  developer = the code or tests are wrong; reviewer = a review approved something it should have caught.
+  developer = the code or tests are wrong (be-developer for server-side code, fe-developer for browser-side
+  code, when the roster has those roles); reviewer = a review approved something it should have caught.
 - verdict: PASS only when there is no critical or high finding and no coverage row is gap or misread.
 """
 

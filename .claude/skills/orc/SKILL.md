@@ -63,8 +63,8 @@ Pick the lowest level that is safe. A long request is not a complex one; judge b
 | Level | Typical work | Who works | What must pass |
 |---|---|---|---|
 | 0 trivial | typo, comment, formatting, a commit message, a one-line config value | you | one real check |
-| 1 simple | a small bug, a validation rule, one test, one small function | one `developer` subagent | targeted tests; a review only if risk warrants |
-| 2 standard | a feature: CRUD API, new component, pagination, a business workflow | team: `po`, `ba`, `developer`, `reviewer`; then Codex, writer, git | plan, tests, review, audit, docs |
+| 1 simple | a small bug, a validation rule, one test, one small function | one developer subagent (`be-developer`, `fe-developer` or `developer`) | targeted tests; a review only if risk warrants |
+| 2 standard | a feature: CRUD API, new component, pagination, a business workflow | team: `po`, `ba`, the developer(s) the task needs (`be-developer`, `fe-developer`, or `developer`), `reviewer`; then Codex, writer, git | plan, tests, review, audit, docs |
 | 3 complex | redesign of authentication, a major refactor, payments, cross-service change | as 2, plus `researcher` first; reviewer on the stronger model | as 2, with an architecture review in the plan |
 | 4 critical | production data migration, security infrastructure, money movement, destructive operations | as 3; PO, BA and reviewer on the stronger model | as 3, plus a written risk assessment and the user's go-ahead before any high-risk step |
 
@@ -88,9 +88,10 @@ If the facts change while you work (the "typo" is in a pricing rule), reclassify
 recorded and not just claimed: `tidi run-tests -- <the narrowest command that checks it>`. Then `tidi wf done`
 and report in two or three lines. No agents, no plan, no Codex.
 
-**Level 1.** One ordinary subagent, not a team: call the Agent tool **without** a `name`, with the developer
-agent from `tidi policy --level 1` (use the project's own implementer agent instead if it has one for this
-stack) and the model the policy prints. Give it the request, the files, and the test command. When it returns,
+**Level 1.** One ordinary subagent, not a team: call the Agent tool **without** a `name`, with the one developer
+that fits the task: `be-developer` for server work, `fe-developer` for browser work (or the project's tailored
+`nextjs-fe-developer`), `developer` for anything else; `tidi policy --level 1` prints them and the model. Never
+start both specialists for a level 1 task. Give it the request, the files, and the test command. When it returns,
 run the tests yourself with `tidi run-tests -- <command>`. Ask for a focused review (the reviewer agent in
 `review` mode, also unnamed) only when the change touches security, stored data, money or shared code.
 `tidi wf done`, then report. No PO, no BA, no Codex unless the user asked.

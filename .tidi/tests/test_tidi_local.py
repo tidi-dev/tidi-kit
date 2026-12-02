@@ -314,6 +314,34 @@ class GateTest(Base):
         self.say("adeveloper-1", "reviewer", "FIX_COMPLETED | REV-9 | rev def", 4)
         self.assertNotEqual(self.cli("gate", "set", "review", "APPROVED").returncode, 0)
 
+    def test_review_gate_counts_handoffs_from_specialist_developers(self):
+        # be-developer, fe-developer and numbered copies are developers: their newer hand-off makes an older
+        # approval stale, and their own "approval" is never accepted.
+        self.start()
+        for name, aid in (("be-developer", "abe-1"), ("fe-developer-2", "afe-2")):
+            run_hook(self.root, agent_post(name, aid), "sess-1")
+        self.say("abe-1", "reviewer", "IMPLEMENTATION_READY | T-1 | rev abc", 1)
+        self.say("abe-1", "main", "REVIEW_APPROVED | fine", 2)                       # self-approval
+        self.assertNotEqual(self.cli("gate", "set", "review", "APPROVED").returncode, 0)
+        self.say("areviewer-1", "main", "REVIEW_APPROVED | rev abc", 3)
+        self.ok("gate", "set", "review", "APPROVED")
+        self.say("afe-2", "reviewer", "IMPLEMENTATION_READY | T-2 | rev def", 4)      # newer hand-off, unreviewed
+        r = self.cli("gate", "set", "review", "APPROVED")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("fe-developer-2", r.stderr)
+
+    def test_specialists_can_message_each_other_but_not_outsiders(self):
+        self.start()
+        for name, aid in (("be-developer", "abe-1"), ("fe-developer", "afe-1")):
+            run_hook(self.root, agent_post(name, aid), "sess-1")
+        self.say("afe-1", "be-developer", "CLARIFICATION_REQUIRED | CT-1 | need pagination metadata", 1)
+        self.say("abe-1", "fe-developer", "CLARIFICATION_RESPONSE | CT-1 | design.md:12", 2)
+        r = run_hook(self.root, send_pre("afe-1", "someone-else", "hello", "t3"), "sess-1")
+        self.assertEqual(r.returncode, 2)
+        msgs = self.ok("messages").stdout
+        self.assertIn("be-developer", msgs)
+        self.assertIn("CLARIFICATION_RESPONSE", msgs)
+
     def test_code_change_makes_review_stale_but_docs_do_not(self):
         self.start()
         self.say("areviewer-1", "main", "REVIEW_APPROVED | rev abc", 1)

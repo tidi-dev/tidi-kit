@@ -56,8 +56,9 @@ A kit file you customised in the project is kept and listed with a `diff` comman
 ```
 /orc Fix the typo in the README            → the lead fixes it alone, in seconds
 /orc Fix the login validation bug          → one developer helper, targeted tests
-/orc Implement CRUD APIs for products      → a team: PO and BA agree a plan, developer and reviewer
+/orc Implement CRUD APIs for products      → a team: PO and BA agree a plan, be-developer and reviewer
                                              fix bugs between themselves, Codex audits the whole chain
+/orc Implement product APIs and UI         → be-developer and fe-developer agree the API contract directly
 /orc status | messages | pause | resume | stop
 ```
 
@@ -168,6 +169,7 @@ alone.
 | `.claude/agents/nextjs-fe-developer.md` | Generic React/Next.js implementer. Holds the mandatory UI rules, builds demo layouts before any UI code, and never runs e2e while coding; its Project profile is filled in at step 6. |
 | `.claude/agents/tailor.md` | Simplify-then-review agent. Reads the project's `CLAUDE.md` and `.claude/rules/*`. |
 | `.claude/agents/codex-reviewer.md` | Read-only review by OpenAI Codex. Checks the whole chain (your prompt, the design, the plan, the code) for misunderstandings, which is more than `tailor` does. Runs in every plan's `guard-phase` and as the second reviewer in `/guard`. |
+| `.claude/agents/be-developer.md`, `fe-developer.md` | Backend and frontend specialists for `/orc`: stack-agnostic (they discover the project's framework), and `be-developer` runs everything in Docker, never on the host. `developer` stays as the fallback. See [docs/specialist-developers.md](docs/specialist-developers.md). |
 | `.claude/agents/po.md`, `ba.md`, `developer.md` | The `/orc` team's Product Owner (requirements and plan), Business Analyst (checks the plan against the code, answers developers) and stack-neutral developer. `tailor` is the team's reviewer; `nextjs-fe-developer` is its developer in React projects. |
 | `.claude/agents/git-manager.md` | Branch + PR commits. Never pushes to `main`; no AI attribution. |
 | `.claude/agents/planner.md` | Turns an approved design into a plan by following `writing-plans`, in its own context. Never implements. |
@@ -175,7 +177,7 @@ alone.
 | `.claude/agents/docs-manager.md` | Keeps `README.md`, `CLAUDE.md`, `DESIGN.md` and `docs/` in line with the code. Edits documentation only. |
 | `.claude/commands/` | `/kickoff`, `/make` (plan a task), `/guard` (quality gate: `tailor` simplifies, then `tailor` and Codex review in parallel, reconciled), `/commit`, `/draft-commit`. |
 | `.claude/skills/orc/` | The `/orc` skill, its step-by-step workflow for larger tasks, and the one-page message protocol the team follows. |
-| `.claude/skills/` | `brainstorm`, `research`, `writing-plans` (with `templates/`), `test-driven-development`, `verification-before-completion`, `systematic-debugging`, `writing-skills`, the `ponytail` set, the two `vercel-*` skills, `cloudflare`, `prompt`. |
+| `.claude/skills/` | `stack-discovery` (how the specialists learn a project's stack), `brainstorm`, `research`, `writing-plans` (with `templates/`), `test-driven-development`, `verification-before-completion`, `systematic-debugging`, `writing-skills`, the `ponytail` set, the two `vercel-*` skills, `cloudflare`, `prompt`. |
 | `.claude/templates/` | `CLAUDE.template.md` and `DESIGN.template.md`: the skeletons `/kickoff` fills in and writes to the repo root as `CLAUDE.md` and `DESIGN.md`. `install.sh` does not create a root file; the `blueprint-gate` skill creates `BLUEPRINT.md` on first use. The `.template` names stop Claude Code from loading a skeleton as project instructions. |
 | `.claude/settings.json` | Deny rules for `.env`, key files, `~/.ssh` and `~/.aws`; the Agent Teams flag; refusal of messages from other sessions; the hooks that guard and record team messages. |
 | `.tidi/config.json` | Per-project policy: which agent and model does each role, which gates each level needs, the limits (active workers, correction rounds). Edit it in a project to customise that project only. |

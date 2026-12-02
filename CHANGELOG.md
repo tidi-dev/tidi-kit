@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.2.0 (2026-12-02)
+
+Added
+- Agents `be-developer` and `fe-developer`: backend and frontend specialists that work in any stack. They learn
+  the framework from the project (new skill `stack-discovery`) instead of carrying framework rules.
+  `be-developer` is Docker-first: dependencies, builds, migrations and tests run in containers, never on the
+  host, with project-isolated compose naming and no destructive Docker cleanup without approval.
+- `/orc` routing: the BA marks each task `backend`, `frontend` or `other`, and the lead starts only the
+  developers needed. Direct contract messages between the two (`CT-n` ids) are described under "Specialist
+  developers" in `team-protocol.md`.
+- Config roles `be-developer` and `fe-developer` (Sonnet; Haiku for routine edits; Opus on escalation only).
+- `docs/specialist-developers.md` and `.tidi/tests/test_agents.py`.
+
+Changed
+- The review gate and the Codex audit accept `be-developer` and `fe-developer` (and numbered copies) as
+  developers. Nothing else about the gates changed.
+- `developer` and `nextjs-fe-developer` keep working as before; `developer`'s description now points to the
+  specialists, and `/orc` level 1 and 2 pick the developer that fits the task.
+
 ## 2.1.0 (2026-12-02)
 
 Added

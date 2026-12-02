@@ -77,7 +77,7 @@ lead runs it and sends each finding to the role that owns it.
    `CLARIFICATION_RESPONSE`. If the answer would change a requirement, do not decide it: send it to `main`.
 5. When the lead says developers are ready, send each one `TASK_ASSIGNED`.
 
-## Developer (`developer`, or `developer-1`, `developer-2`)
+## Developer (`developer`, `be-developer`, `fe-developer`, or a numbered copy such as `be-developer-2`)
 
 1. Work only on tasks you received in `TASK_ASSIGNED` (or in your spawn prompt), and only in the files you own.
 2. Blocked or unsure about the plan: `CLARIFICATION_REQUIRED` to `ba`. Never guess a business rule.
@@ -87,6 +87,28 @@ lead runs it and sends each finding to the role that owns it.
    `FIX_COMPLETED` to `reviewer`, answering each finding id with what changed and the test output. If you
    think a finding is wrong, say why with the line that shows it; do not ignore it.
 5. You are done when `reviewer` sends `REVIEW_APPROVED`.
+
+## Specialist developers (`be-developer` and `fe-developer`)
+
+Both follow the Developer section above. When both are on a team, they also agree the API contract between
+themselves, because a real person would not route that through the lead.
+
+1. **Contract first.** The plan or the BA's task list names the contract's owner (normally `be-developer`) and
+   the file that holds it (OpenAPI, GraphQL schema, shared types, or the section of `design.md`). The owner
+   writes or confirms it before the consumer builds against it. No contract technology is added for this.
+2. **Questions** about the contract go straight to the other developer as `CLARIFICATION_REQUIRED`, ids
+   `CT-1`, `CT-2`, …; the answer is a `CLARIFICATION_RESPONSE` that names the file and line where the contract
+   now says it. Both sides then work from that file, not from the message.
+3. **A change** to endpoints, fields, status codes, error shape or auth is announced by the owner as
+   `CLARIFICATION_RESPONSE | CT-n | CHANGED …` with the file updated first. The consumer sends `ACK`, updates its
+   client, types and tests, and says so. If the change alters a requirement or an acceptance criterion, the
+   owner also sends `CLARIFICATION_REQUIRED` to `ba`, which decides or asks the lead.
+4. **Missing behaviour** (what the user sees when something fails) is not a contract question: it goes to `ba`.
+5. **Reviewer findings** arrive at the developer who owns the file. A finding about the seam between them is sent
+   to both, so neither assumes the other fixed it.
+6. **Shared files** (contract, shared types, compose file) are edited only by the owner the task names.
+7. Never report a message as sent unless `SendMessage` was called. If messaging is unavailable (plain
+   `claude -p` without teams), say so to the lead instead of pretending.
 
 ## Reviewer (`reviewer`)
 

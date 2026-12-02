@@ -52,8 +52,10 @@ Status is `open`, `fixed` (you checked the file) or `needs user`.
 
 ## 3. After approval: tasks
 
-When no finding is open, list the tasks for the lead: task id, requirement ids, files the task owns, what it
-depends on, the test that proves it, and which tasks can run at the same time. Two tasks may run in parallel
+When no finding is open, list the tasks for the lead: task id, requirement ids, the kind of work (`backend`,
+`frontend`, or `other`, so the lead picks `be-developer`, `fe-developer` or `developer`), files the task owns,
+what it depends on, the test that proves it, and which tasks can run at the same time. For a task that crosses
+backend and frontend, name who owns the API contract and the file it lives in. Two tasks may run in parallel
 only when they share no file and neither depends on the other. When unsure, say sequential.
 
 ## 4. Work with the team

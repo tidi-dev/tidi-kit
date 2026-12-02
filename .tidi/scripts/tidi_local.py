@@ -32,7 +32,8 @@ GATE_BINDING = {"risk": ("plan",), "plan": ("plan",), "user_plan": ("plan",), "t
                 "review": ("code",), "audit": ("plan", "code"), "docs": ("docs",), "user_release": ("code",)}
 # Gates that need an observed message from an independent role (never the author of the work).
 GATE_WITNESS = {"plan": ("ba", "PLAN_APPROVED", ("po",), ("PLAN_READY",)),
-                "review": ("reviewer", "REVIEW_APPROVED", ("developer",), ("IMPLEMENTATION_READY", "FIX_COMPLETED"))}
+                "review": ("reviewer", "REVIEW_APPROVED", ("developer", "be-developer", "fe-developer"),
+               ("IMPLEMENTATION_READY", "FIX_COMPLETED"))}
 SCRIPT_ONLY_GATES = {"tests": "run-tests", "audit": "codex_audit.py"}
 SECRET_RE = re.compile(
     r"(-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(-----END [A-Z ]*PRIVATE KEY-----|$)"
@@ -556,7 +557,7 @@ def cmd_policy(rt, level):
             r = rt.config["roles"][role]
             model = r.get("escalate_model") if role in lv.get("escalate", []) else r.get("model")
             target = r.get("agent") or r.get("adapter")
-            print(f"  {role:<11} -> {target:<28} model: {model or 'Codex default (not set here)'}")
+            print(f"  {role:<13} -> {target:<28} model: {model or 'Codex default (not set here)'}")
     lim = rt.config["limits"]
     print(f"Limits: {lim['max_active_workers']} active workers, {lim['review_rounds']} correction rounds per review "
           f"stage, {lim['audit_rounds']} audit rounds.")

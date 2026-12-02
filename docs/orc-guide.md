@@ -344,7 +344,8 @@ Everything in a project copy is yours to edit. Other projects are not affected.
   `limits.max_active_workers` to `3`. To give this project's reviewer the stronger model, set
   `roles.reviewer.model` to `"opus"`.
 - **Who does a role:** the same file. `roles.developer.agent` names the agent file to use. A React project can
-  point it at `nextjs-fe-developer`.
+  point it at `nextjs-fe-developer`. Backend and frontend work have their own roles, `be-developer` and
+  `fe-developer`; see [specialist-developers.md](specialist-developers.md).
 - **Agent behaviour:** edit the agent's file in `.claude/agents/`. Add project knowledge there
   ("also check the invoices module").
 - **Which gates a level needs:** `levels.<n>.gates` in the config.

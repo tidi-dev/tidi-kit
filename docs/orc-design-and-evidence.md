@@ -249,3 +249,37 @@ This verifies that a session in another project cannot push a message into a kit
 - The level is a model judgement. Expect an occasional wrong size, and correct it in a sentence.
 - Worth doing later, only if needed: a live test of two developers in worktrees; a `tidi doctor` command that
   checks hooks and settings in one go; trimming the event log by age as well as size.
+
+## 8. Specialist developers (`be-developer`, `fe-developer`), version 2.2.0
+
+What was built is described in [specialist-developers.md](specialist-developers.md). What was checked:
+
+| Claim | Result | Evidence |
+|---|---|---|
+| Existing `developer`, `nextjs-fe-developer`, skills, workflows kept | PASS | Neither agent's behaviour changed (`developer` only got a longer description). All 58 earlier kit tests and 18 dashboard tests still pass |
+| Both agents are well formed, on Sonnet, wired into the config, and read skills that exist | PASS | `.tidi/tests/test_agents.py` (11 tests); model aliases and frontmatter fields checked against the Claude Code sub-agent and model-config pages |
+| Backend Docker rules, the frontend not inheriting them, no hard-coded framework | PASS (text checks) | `test_agents.py`. This proves the rules are written, not that every agent obeys them |
+| The review gate counts `be-developer`, `fe-developer` and numbered copies as developers; self-approval refused | PASS | `test_tidi_local.py`, 2 new tests |
+| The hook lets the two specialists message each other and still refuses outsiders | PASS | same tests, through the real hook |
+| `be-developer` in a real session, Python stdlib sandbox with a Dockerfile and compose file | PASS | See below |
+| `/orc` itself choosing `be-developer` for a backend task | NOT RUN | Written in `SKILL.md` and `standard-workflow.md`; no live `/orc` run was made for 2.2.0 |
+| Full-stack run: `be-developer` and `fe-developer` exchanging real messages | NOT RUN | The protocol and the ledger are tested; real peer messages between the two were not exercised |
+| `fe-developer` in a real project (React, Vue) | NOT RUN | Only its text is checked |
+| Different stacks (TypeScript, Go, Vue) | NOT RUN | Only one stack, Python, was tried live |
+| Model escalation to Opus, parallel specialists in worktrees | NOT RUN | Config and wording only |
+
+**Live `be-developer` run** (`claude -p --agent be-developer`, Sonnet, a throwaway sandbox outside this repo, tools
+limited to file tools and `docker`, `git diff`, `git status`, `curl`; a host `pip` or `python3` was not allowed,
+so an attempt would have shown up as a denied call). Task: add `GET /items/<id>` with 200, 404 and 400 cases.
+
+- It read `CLAUDE.md`, the Dockerfile, compose file and `stack-discovery` first, then wrote the failing test.
+- Every build and test ran as `docker compose build` / `docker compose run --rm api python -m unittest`;
+  it ran nothing on the host and made no virtualenv. The 4 new tests failed first, then 6 of 6 passed.
+- It chose a configurable port (`API_PORT`) for the one smoke test it tried and kept the container name unset.
+- Four denied calls were my allowlist, not the agent: an environment-variable prefix on `docker compose up`
+  did not match the allowed pattern. The agent said so in its report and substituted an in-container smoke test
+  instead of claiming a host check. After the run no sandbox container remained, and I removed the image.
+- One run, one stack, one small task. It shows the agent follows the Docker rule when nothing pushes against it;
+  it does not show it resists an instruction to `pip install`.
+
+Not tested at all: the `docker system prune` and `compose down -v` refusals, and port-clash handling.

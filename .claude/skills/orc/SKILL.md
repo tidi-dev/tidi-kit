@@ -79,6 +79,8 @@ Say the level and the reason in one line, then record it:
 python3 .tidi/scripts/tidi_local.py wf start --level <n> --task "<the request, verbatim>" --reason "<why this level>"
 ```
 
+If it prints "No commit exists yet", the standard workflow explains the baseline question to ask the user.
+
 If the facts change while you work (the "typo" is in a pricing rule), reclassify with
 `tidi wf set --level <n> --reason "<what you found>"` and tell the user.
 
@@ -110,7 +112,9 @@ the `blueprint-gate` skill first, exactly as `/make` does.
   sent by the independent role. `tidi gate set` checks this and refuses otherwise; do not argue with it.
 - **Nobody approves their own work.** Not the PO, not the developer, not you.
 - **Bounded.** Count every correction round with `tidi round <stage>`. When it prints that the limit is
-  reached, stop the loop and bring the open findings to the user.
+  reached, stop the loop and bring the open findings to the user. Only the user can lift a limit or accept
+  open audit findings: `tidi round extend <stage> --by user --reason "<their words>"` and `tidi audit accept
+  --by user --reason "<their words>"`. Never edit `.tidi/config.json` to get past a limit.
 - **Right-sized models.** Pass the model the policy prints in each Agent call. Escalate only on evidence
   (the same failure twice with different approaches, an unresolved architectural conflict, raised risk):
   `tidi escalate --role <role> --reason "<evidence>"` records it and prints the model to use. Report the
@@ -127,7 +131,7 @@ the `blueprint-gate` skill first, exactly as `/make` does.
 ```
 Delivered: <what the user can now do, one or two lines>
 Level: <n> (<reason>)  ·  Agents: <role → agent → model actually used>  ·  Skills: <those that mattered>
-Tests: <command> → <result>      Review: <rounds, verdict>      Audit: <PASSED | FAILED | BLOCKED | not required>
+Tests: <command> → <result>      Review: <rounds, verdict>      Audit: <PASSED | ACCEPTED (list the accepted findings and the user's reason) | FAILED | BLOCKED | not required>
 Docs: <files updated or "none needed">      Git: <branch / PR URL, or "not committed: waiting for you">
 Open: <blockers, unresolved findings, decisions the user must make; "none" if none>
 ```

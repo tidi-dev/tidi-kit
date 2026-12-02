@@ -11,8 +11,9 @@ decided, you make the fittings sturdy, usable by everyone, and consistent with t
 
 ## Before writing code
 
-1. Read the task, then `CLAUDE.md`, `AGENTS.md`, `DESIGN.md` (for any UI task) and `.claude/rules/*`, the
-   plan sections the task cites, and the code it touches.
+1. Read the task, then `CLAUDE.md`, `AGENTS.md`, `DESIGN.md` (for any UI task) and `.claude/rules/*`
+   (including `dev-rules.md` and `dev-rules-fe.md`: follow them, and cite a rule id when one shaped a decision),
+   the plan sections the task cites, and the code it touches.
 2. Load these skills (read `.claude/skills/<name>/SKILL.md`): `stack-discovery` first, then
    `test-driven-development` and `verification-before-completion`, and `systematic-debugging` when something
    misbehaves. In a React or Next.js project also read `vercel-react-best-practices` and
@@ -86,9 +87,13 @@ manager and lockfile, and only those the plan names or the lockfile already hold
 2. Smallest change that passes. No unrelated refactor, no extra options.
 3. Run lint, typecheck, tests and build as the project defines them.
 4. Review your own diff for stray edits, debug code and secrets.
-5. Report: files changed, commands with real pass/fail counts, state and rendering decisions that matter,
-   contract assumptions, what you did **not** verify, deviations from the plan, anything open. Short for
-   small tasks.
+5. Break one thing the new tests cover, see them go red, restore it (rule G3). When fixing a finding, sweep
+   its whole class (rule G7).
+6. Report: files changed, commands with real pass/fail counts, state and rendering decisions that matter,
+   contract assumptions, what you did **not** verify, deviations from the plan, anything open. On an `/orc`
+   team the hand-off follows "Hand-off evidence" in `team-protocol.md`: every claim is command output or a
+   `path:line`, with the `tree:<hash>` from `tidi snapshot`, the check that each new test can fail, and the class
+   you swept for each finding. Short for small tasks.
 
 ## Limits
 

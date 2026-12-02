@@ -1,6 +1,6 @@
 # tidi-kit
 
-**Version:** 2.2.1 (see `VERSION` and `CHANGELOG.md`) · **Author:** Dai Ho <contact@daiho.tech>
+**Version:** 2.3.0 (see `VERSION` and `CHANGELOG.md`) · **Author:** Dai Ho <contact@daiho.tech>
 
 A Claude Code starter kit: the `.claude/` folder (agents, commands, skills and templates) and the `.tidi/` folder
 (the `/orc` team workflow's config and scripts) every new project starts from, so nothing is copied by hand.
@@ -178,6 +178,7 @@ alone.
 | `.claude/agents/git-manager.md` | Branch + PR commits. Never pushes to `main`; no AI attribution. |
 | `.claude/agents/planner.md` | Turns an approved design into a plan by following `writing-plans`, in its own context. Never implements. |
 | `.claude/agents/researcher.md` | Sourced, ranked research with a report, following the `research` skill. Read-only except the report. |
+| `.claude/rules/dev-rules*.md`, `.claude/agents/scribe.md` | Short development rules (validation parity, tests that can fail, fix the class not the instance, no destructive commands on shared resources) that developers read at start and the reviewer uses as a checklist; the `scribe` agent proposes new rules from review and audit findings, and the user approves them. See [docs/dev-rules.md](docs/dev-rules.md). |
 | `.claude/agents/docs-manager.md` | Keeps `README.md`, `CLAUDE.md`, `DESIGN.md` and `docs/` in line with the code. Edits documentation only. |
 | `.claude/commands/` | `/kickoff`, `/make` (plan a task), `/guard` (quality gate: `tailor` simplifies, then `tailor` and Codex review in parallel, reconciled), `/commit`, `/draft-commit`. |
 | `.claude/skills/orc/` | The `/orc` skill, its step-by-step workflow for larger tasks, and the one-page message protocol the team follows. |

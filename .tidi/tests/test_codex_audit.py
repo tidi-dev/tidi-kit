@@ -24,14 +24,19 @@ if args[:2] == ["login", "status"]:
     if mode == "notloggedin": print("Not logged in"); sys.exit(1)
     print("Logged in using an API key" if mode == "apikey" else "Logged in using ChatGPT"); sys.exit(0)
 if args[:1] == ["exec"]:
-    sys.stdin.read()
+    prompt = sys.stdin.read()
+    if os.environ.get("FAKE_CODEX_PROMPT"):
+        with open(os.environ["FAKE_CODEX_PROMPT"], "a") as pf:
+            pf.write(prompt + "\n=====END=====\n")
     if mode == "limit": print("You've hit your usage limit. Upgrade to Pro or try again at 9pm.", file=sys.stderr); sys.exit(1)
     if mode == "sleep": time.sleep(30)
     out = args[args.index("-o") + 1]
-    finding = {"id": "AUD-1", "severity": "high", "responsible_role": "developer", "where": "app.py:1",
+    finding = {"id": "AUD-1", "severity": "high", "kind": "behaviour", "responsible_role": "developer", "where": "app.py:1",
                "problem": "missing validation", "expected_fix": "add it with a test"}
     row = {"requirement": "R-1", "spec": "design.md", "plan_task": "T-1", "implemented_in": "app.py", "tests": "t", "status": "ok"}
-    answer = {"verdict": "PASS", "summary": "all good", "coverage": [row], "findings": []}
+    answer = {"verdict": "PASS", "summary": "all good", "coverage": [row], "previous": [], "findings": []}
+    if mode == "custom":
+        answer = json.loads(os.environ["FAKE_ANSWER"])
     if mode == "fail":
         answer = {"verdict": "FAIL", "summary": "one defect", "coverage": [row],
                   "findings": [finding, dict(finding, id="AUD-2", responsible_role="po", severity="medium")]}
@@ -150,6 +155,200 @@ class CodexAuditTest(Base):
         self.assertEqual(r.returncode, 0)
         self.assertIn("CRUD for products", r.stdout)
         self.assertFalse(os.path.exists(self.log))
+
+    # ---- audit policy, follow-up rounds, accepting findings, extending rounds --------------------------
+    def answer(self, findings=(), previous=(), coverage=None, verdict="FAIL"):
+        row = {"requirement": "R-1", "spec": "design.md", "plan_task": "T-1", "implemented_in": "app.py",
+               "tests": "t", "status": "ok"}
+        return json.dumps({"verdict": verdict, "summary": "s", "coverage": coverage or [row],
+                           "previous": list(previous), "findings": list(findings)})
+
+    def finding(self, severity, kind, role="developer", where="app.py:1", problem="p"):
+        return {"id": "X", "severity": severity, "kind": kind, "responsible_role": role, "where": where,
+                "problem": problem, "expected_fix": "fix it"}
+
+    def run_audit(self, **kw):
+        self.prompts = os.path.join(self.tmp, "prompts.txt")
+        return self.audit("custom", extra_env={"FAKE_ANSWER": self.answer(**kw), "FAKE_CODEX_PROMPT": self.prompts})
+
+    def registry(self):
+        return self.state()["audit"]["findings"]
+
+    def last_prompt(self):
+        with open(self.prompts) as f:
+            return f.read().split("=====END=====")[-2]
+
+    def test_first_audit_blocks_only_behaviour_and_security(self):
+        r = self.run_audit(findings=[
+            self.finding("medium", "behaviour", "be-developer"), self.finding("medium", "test-depth"),
+            self.finding("low", "behaviour"), self.finding("medium", "plan-wording", "ba"),
+            self.finding("medium", "security", "be-developer")])
+        self.assertEqual(r.returncode, 1, r.stdout)
+        st = {i: f["state"] for i, f in self.registry().items()}
+        self.assertEqual(st, {"AUD-1": "open", "AUD-2": "advisory", "AUD-3": "advisory", "AUD-4": "advisory",
+                              "AUD-5": "open"})
+        self.assertIn("advisory (does not block) AUD-2", r.stdout)
+        self.assertIn("Send to be-developer", r.stdout)
+        self.assertNotIn("Send to ba", r.stdout)                  # a plan-wording note is not a must-fix
+        self.assertIn("fix the CLASS", r.stdout)
+
+    def test_test_depth_and_plan_wording_never_block_whatever_their_severity(self):
+        r = self.run_audit(findings=[self.finding("high", "test-depth"), self.finding("critical", "plan-wording", "ba")])
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertEqual({f["state"] for f in self.registry().values()}, {"advisory"})
+        self.assertEqual(self.gate()["status"], "PASSED")
+
+    def test_the_workflows_own_reports_are_not_listed_as_changes(self):
+        self.run_audit(findings=[self.finding("high", "behaviour")])
+        self.assertTrue(os.path.exists(os.path.join(self.root, "plans", "p1", "reports", "codex-audit-1.md")))
+        with open(os.path.join(self.root, "fixed_it.py"), "w") as f:
+            f.write("x = 1\n")
+        self.run_audit(previous=[{"id": "AUD-1", "status": "fixed", "note": "ok"}], verdict="PASS")
+        line = self.last_prompt().split("Changed since the last audit")[1].split("\n")[0]
+        self.assertIn("fixed_it.py", line)
+        self.assertNotIn("codex-audit-1.md", line)
+
+    def test_codex_fail_verdict_with_only_advisory_findings_passes_and_says_so(self):
+        r = self.run_audit(findings=[self.finding("medium", "test-depth"), self.finding("low", "behaviour")],
+                           coverage=[{"requirement": "R-1", "spec": "d", "plan_task": "t", "implemented_in": "a",
+                                      "tests": "thin", "status": "tests-thin"}], verdict="FAIL")
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertEqual(self.gate()["status"], "PASSED")
+        self.assertIn("Codex's own verdict was FAIL", r.stdout)
+
+    def test_an_undelivered_or_misread_requirement_blocks(self):
+        for status in ("gap", "misread"):
+            with self.subTest(status=status):
+                self.ok("wf", "stop")
+                self.ok("wf", "start", "--level", "2", "--task", "x", "--plan-dir", "plans/p1")
+                r = self.run_audit(coverage=[{"requirement": "R-2", "spec": "d", "plan_task": "t",
+                                              "implemented_in": "", "tests": "", "status": status}])
+                self.assertEqual(r.returncode, 1, r.stdout)
+
+    def test_follow_up_gets_previous_findings_changed_files_and_keeps_ids(self):
+        r1 = self.run_audit(findings=[self.finding("high", "behaviour", "be-developer", problem="detail page"),
+                                      self.finding("medium", "behaviour", "fe-developer", problem="overflow")])
+        self.assertEqual(r1.returncode, 1)
+        first = self.last_prompt()
+        self.assertIn("THIS IS THE FIRST AUDIT", first)
+        self.assertIn("exhaustive", first)
+        self.assertNotIn("FOLLOW-UP", first)
+        with open(os.path.join(self.root, "fixed_it.py"), "w") as f:
+            f.write("x = 1\n")
+        r2 = self.run_audit(previous=[{"id": "AUD-1", "status": "fixed", "note": "ok at app.py:1"},
+                                      {"id": "AUD-2", "status": "not_fixed", "note": "still overflows"}],
+                            findings=[self.finding("medium", "behaviour", problem="new medium"),
+                                      self.finding("high", "security", problem="new high")])
+        self.assertEqual(r2.returncode, 1, r2.stdout)
+        second = self.last_prompt()
+        self.assertIn("FOLLOW-UP AUDIT 2", second)
+        self.assertIn("AUD-1 [high, behaviour]", second)
+        self.assertIn("AUD-2 [medium, behaviour]", second)
+        self.assertIn("fixed_it.py", second.split("Changed since the last audit")[1].split("\n")[0])
+        self.assertNotIn("CHECK THE WHOLE CHAIN", second)
+        reg = self.registry()
+        self.assertEqual({i: f["state"] for i, f in reg.items()},
+                         {"AUD-1": "fixed", "AUD-2": "open", "AUD-3": "advisory", "AUD-4": "open"})
+        self.assertIn("still overflows", reg["AUD-2"]["note"])
+        self.assertIn("Send to fe-developer", r2.stdout)          # the unfixed finding is sent again
+        self.assertIn("AUD-4", r2.stdout)
+
+    def test_follow_up_with_everything_fixed_passes(self):
+        self.run_audit(findings=[self.finding("high", "behaviour")])
+        r = self.run_audit(previous=[{"id": "AUD-1", "status": "fixed", "note": "done"}], verdict="PASS")
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertEqual(self.gate()["status"], "PASSED")
+        self.assertIn("follow-up", r.stdout)
+
+    def test_a_finding_the_audit_does_not_mention_again_stays_open(self):
+        self.run_audit(findings=[self.finding("high", "behaviour")])
+        r = self.run_audit(previous=[], verdict="PASS")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("treated as still open", self.registry()["AUD-1"]["note"])
+
+    def test_default_is_two_audit_rounds_and_the_user_decides_what_happens_next(self):
+        self.run_audit(findings=[self.finding("high", "behaviour")])
+        r = self.run_audit(previous=[{"id": "AUD-1", "status": "not_fixed", "note": "no"}])
+        self.assertIn("last allowed audit round (2)", r.stdout)
+        r = self.run_audit()
+        self.assertEqual(r.returncode, 3)
+        self.assertIn("tidi audit accept", r.stdout)
+        self.assertIn("tidi round extend audit", r.stdout)
+
+    def test_user_can_accept_the_open_findings_and_close_with_a_recorded_waiver(self):
+        self.run_audit(findings=[self.finding("high", "behaviour"), self.finding("high", "security")])
+        self.assertNotEqual(self.cli("audit", "accept", "--all", "--reason", "x").returncode, 0)       # not by the user
+        self.assertNotEqual(self.cli("audit", "accept", "--all", "--by", "user").returncode, 0)        # no reason
+        self.assertNotEqual(self.cli("audit", "accept", "--findings", "AUD-9", "--by", "user", "--reason", "x").returncode, 0)
+        self.assertNotEqual(self.cli("gate", "set", "audit", "ACCEPTED", "--by", "user").returncode, 0)
+        r = self.cli("audit", "accept", "--findings", "AUD-1", "--by", "user", "--reason", "known gap")
+        self.assertEqual(r.returncode, 1)                          # AUD-2 is still open: the gate does not move
+        self.assertEqual(self.gate()["status"], "FAILED")
+        r = self.ok("audit", "accept", "--all", "--by", "user", "--reason", "user: ship it, I accept AUD-2")
+        self.assertIn("ACCEPTED (not PASSED)", r.stdout)
+        self.assertEqual(self.gate()["status"], "ACCEPTED")
+        self.assertIn("AUD-1", self.gate()["evidence"])
+        self.assertIn("audit ACCEPTED", self.ok("status").stdout)
+        self.assertTrue(any(e["type"] == "audit_accept" for e in events(self.root)))
+        self.assertIn("accepted 2", self.ok("status").stdout)
+        with open(os.path.join(self.root, "app.py"), "a") as f:           # new code after the waiver: not covered by it
+            f.write("y = 2\n")
+        self.cli("gate", "check")
+        self.assertEqual(self.gate()["status"], "STALE")
+
+    def test_nothing_can_be_accepted_when_codex_did_not_run(self):
+        self.audit("notloggedin")
+        r = self.cli("audit", "accept", "--all", "--by", "user", "--reason", "x")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("BLOCKED", r.stderr)
+
+    def test_the_user_can_extend_the_round_limit_by_command_not_by_editing_config(self):
+        self.run_audit(findings=[self.finding("high", "behaviour")])
+        self.run_audit(previous=[{"id": "AUD-1", "status": "not_fixed", "note": "no"}])
+        self.assertEqual(self.run_audit().returncode, 3)
+        self.assertNotEqual(self.cli("round", "extend", "audit", "--reason", "x").returncode, 0)       # not by the user
+        self.assertNotEqual(self.cli("round", "extend", "audit", "--by", "user").returncode, 0)        # no reason
+        self.ok("round", "extend", "audit", "--by", "user", "--reason", "one more try")
+        self.assertIn("audit 2/3", self.ok("status").stdout)
+        r = self.run_audit(previous=[{"id": "AUD-1", "status": "fixed", "note": "now"}], verdict="PASS")
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertTrue(any(e["type"] == "round" and e.get("action") == "extend" for e in events(self.root)))
+
+    def test_project_without_a_commit_gets_a_snapshot_based_change_list(self):
+        st = self.state()
+        st["base_rev"] = ""
+        self.assertTrue(os.path.exists(os.path.join(self.root, ".tidi", "runtime", "workflows", st["id"], "base-files.json")))
+        path = os.path.join(self.root, ".tidi", "runtime", "workflows", st["id"], "state.json")
+        with open(path, "w") as f:
+            json.dump(st, f)
+        with open(os.path.join(self.root, "feature.py"), "w") as f:
+            f.write("a = 1\n")
+        with open(os.path.join(self.root, "app.py"), "a") as f:
+            f.write("b = 2\n")
+        r = self.audit("pass", True, None, "--dry-run")
+        self.assertIn("no commit when the work started", r.stdout)
+        line = [l for l in r.stdout.splitlines() if "Changed since the workflow started" in l][0]
+        self.assertIn("added feature.py", line)
+        self.assertIn("modified app.py", line)
+
+    def test_output_schema_follows_the_strict_structured_output_rules(self):
+        """Codex's structured output wants every object closed (additionalProperties false) and every property required."""
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
+        import codex_audit
+
+        def walk(node, path="schema"):
+            if isinstance(node, dict):
+                if node.get("type") == "object":
+                    self.assertIs(node.get("additionalProperties"), False, path)
+                    self.assertEqual(sorted(node.get("required", [])), sorted(node["properties"]), path)
+                for k, v in node.items():
+                    walk(v, f"{path}.{k}")
+            elif isinstance(node, list):
+                for i, v in enumerate(node):
+                    walk(v, f"{path}[{i}]")
+        walk(codex_audit.SCHEMA)
+        self.assertEqual(codex_audit.SCHEMA["properties"]["findings"]["items"]["properties"]["kind"]["enum"],
+                         ["behaviour", "security", "test-depth", "plan-wording"])
 
 
 if __name__ == "__main__":

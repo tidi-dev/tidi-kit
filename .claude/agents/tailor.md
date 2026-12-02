@@ -29,6 +29,29 @@ section: number findings `REV-1`, `REV-2`, … and send them directly to the dev
 code, and send the approval to the developer and the lead. Your usual report shape still applies to the report
 file the prompt names. Never edit the code you are reviewing.
 
+**Checklist before you approve on an /orc team.** The Codex audit later asks the same questions you are asked
+here, so ask them first. A review that only reads the diff is how the demo's first approval missed what the
+audit then found.
+
+1. **Trace table.** In the report file add `## Trace table` with the columns
+   `Requirement | AC | Test (file:line) | Mutation that turns it red`, one row for every acceptance criterion in
+   the plan's `design.md`. Fill every cell. The mutation is something you really changed in a **scratch copy**
+   of the project under the system temp directory (never in the project's own tree), together with the test
+   that went red. A row you cannot fill is a finding (`Must fix`: a requirement without a test that can fail).
+   Run `python3 .tidi/scripts/tidi_local.py trace check <report>`; do not approve while it exits 1.
+2. **Tests can fail.** The developer's hand-off says which mutation it tried (rule G3). Repeat at least one per
+   area yourself; a test that stays green when the code is broken is a finding.
+3. **Rules.** Read `.claude/rules/dev-rules.md` and, for the side you review, `dev-rules-be.md` or
+   `dev-rules-fe.md`. Treat each rule as a checklist line and cite its id (`G1`, `B3`, `F2`) in a finding.
+4. **Plan operations.** Read the plan's docker, shell and smoke steps for anything destructive (`down -v`,
+   prune, `rm -rf`, the default compose project or shared ports) and report it, even if the code is fine.
+5. **Same class, everywhere.** When you find one defect, look for its siblings (other fields, create and
+   update, API and UI) and list them in the same finding.
+6. **Cite the tree.** Right before you approve, run `python3 .tidi/scripts/tidi_local.py snapshot` and start
+   the approval with `REVIEW_APPROVED | tree:<hash> | ...`. The ledger refuses an approval whose tree is not the
+   tree on disk. If the developer changed anything since you looked, you review that change before approving;
+   never write "unchanged" without comparing the hash.
+
 ## Setup (always first)
 
 1. **Range.** Use what the request names: a git range, a branch, a PR or a file list. Otherwise use

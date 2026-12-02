@@ -105,5 +105,79 @@ class ConfigWiringTest(unittest.TestCase):
         self.assertEqual(self.cfg["roles"]["developer"]["agent"], "developer")
 
 
+RULES = os.path.join(KIT, ".claude", "rules")
+
+
+def read(*parts):
+    with open(os.path.join(KIT, *parts)) as f:
+        return f.read()
+
+
+class DevRulesAndScribeTest(unittest.TestCase):
+    def test_rule_files_exist_are_short_and_every_rule_has_an_id_and_status(self):
+        for name, prefix in (("dev-rules.md", "GP"), ("dev-rules-be.md", "B"), ("dev-rules-fe.md", "F")):
+            text = read(".claude", "rules", name)
+            self.assertLessEqual(len(text.splitlines()), 60, f"{name} is read at every spawn; keep it short")
+            ids = re.findall(r"^- \*\*([A-Z]\d+) `(candidate|active)`\*\*", text, re.M)
+            self.assertTrue(ids, name)
+            self.assertTrue(all(i[0][0] in prefix for i in ids), f"{name}: {ids}")
+            self.assertEqual(len({i[0] for i in ids}), len(ids), f"{name}: duplicate rule id")
+
+    def test_the_draft_rules_from_the_feedback_are_all_there(self):
+        ids = set()
+        for name in ("dev-rules.md", "dev-rules-be.md", "dev-rules-fe.md"):
+            ids |= set(re.findall(r"^- \*\*([A-Z]\d+) ", read(".claude", "rules", name), re.M))
+        want = {f"G{i}" for i in range(1, 10)} | {f"B{i}" for i in range(1, 5)} | {f"F{i}" for i in range(1, 7)} \
+            | {f"P{i}" for i in range(1, 4)}
+        self.assertEqual(want - ids, set())
+
+    def test_developers_the_reviewer_po_and_ba_are_told_to_read_them(self):
+        for name, needle in (("be-developer", "dev-rules-be.md"), ("fe-developer", "dev-rules-fe.md"),
+                             ("developer", "dev-rules.md"), ("nextjs-fe-developer", "dev-rules-fe.md"),
+                             ("po", "dev-rules.md"), ("ba", "dev-rules.md"), ("tailor", "dev-rules")):
+            _, body = agent(name)
+            self.assertIn(needle, body, name)
+
+    def test_the_scribe_is_wired_and_cannot_run_commands_or_touch_code(self):
+        fm, body = agent("scribe")
+        self.assertEqual((fm["name"], fm["model"]), ("scribe", "sonnet"))
+        tools = {t.strip() for t in fm["tools"].split(",")}
+        self.assertNotIn("Bash", tools)
+        self.assertNotIn("SendMessage", tools)            # a step, not a teammate
+        for must in ("propose", "apply", "dev-rules", "approved", "Never edit code"):
+            self.assertIn(must, body)
+        with open(os.path.join(KIT, ".tidi", "config.json")) as f:
+            cfg = json.load(f)
+        self.assertEqual(cfg["roles"]["scribe"]["agent"], "scribe")
+        for lvl in ("2", "3", "4"):
+            self.assertIn("scribe", cfg["levels"][lvl]["roles"])
+        for lvl in ("0", "1"):
+            self.assertNotIn("scribe", cfg["levels"][lvl]["roles"])
+
+    def test_the_reviewer_checklist_and_hand_off_evidence_are_in_the_protocol(self):
+        _, tailor = agent("tailor")
+        for must in ("Trace table", "Mutation that turns it red", "scratch copy", "trace check", "snapshot",
+                     "destructive"):
+            self.assertIn(must, tailor)
+        proto = read(".claude", "skills", "orc", "references", "team-protocol.md")
+        for must in ("Hand-off evidence", "tree:<hash>", "Class sweep", "Quiet when idle", "of defect, not one line",
+                     "tidi trace check"):
+            self.assertIn(must, proto)
+
+    def test_workflow_text_matches_the_commands_that_exist(self):
+        flow = read(".claude", "skills", "orc", "references", "standard-workflow.md")
+        skill = read(".claude", "skills", "orc", "SKILL.md")
+        for must in ("tidi audit accept", "tidi round extend audit", "tidi baseline", "Start `reviewer` FIRST",
+                     "Step 4b", "scribe", "trace check", "Cleanup list"):
+            self.assertIn(must, flow)
+        for must in ("tidi round extend", "tidi audit accept", "ACCEPTED"):
+            self.assertIn(must, skill)
+        self.assertIn("Fast path (simple demo)", read(".claude", "skills", "blueprint-gate", "SKILL.md"))
+
+    def test_audit_defaults_to_two_rounds(self):
+        with open(os.path.join(KIT, ".tidi", "config.json")) as f:
+            self.assertEqual(json.load(f)["limits"]["audit_rounds"], 2)
+
+
 if __name__ == "__main__":
     unittest.main()

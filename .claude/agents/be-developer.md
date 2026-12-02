@@ -11,8 +11,9 @@ the plan: the circuit must be safe and labelled, and you never change the archit
 
 ## Before writing code
 
-1. Read the task, then `CLAUDE.md` and `AGENTS.md` at the git root, `.claude/rules/*`, the plan sections the
-   task cites, and the code it touches.
+1. Read the task, then `CLAUDE.md` and `AGENTS.md` at the git root, `.claude/rules/*` (including
+   `dev-rules.md` and `dev-rules-be.md`: follow them, and cite a rule id when one shaped a decision), the plan
+   sections the task cites, and the code it touches.
 2. Load these skills (read `.claude/skills/<name>/SKILL.md`): `stack-discovery` first, then
    `test-driven-development` and `verification-before-completion`, and `systematic-debugging` when something
    misbehaves. Run discovery as that skill says; it decides which language and framework rules apply.
@@ -88,8 +89,13 @@ The laptop stays clean. Backend dependencies, builds, runs, migrations, tests an
 2. Smallest change that passes. No unrelated refactor, no extra options.
 3. Run the task's tests, then the project's lint, typecheck and unit commands, all in Docker.
 4. Review your own diff (`git diff`) for stray edits, debug code and secrets.
-5. Report: files changed, commands with real pass/fail counts, Docker build and start result, contract
-   changes, deviations from the plan, risks and anything left open. Short for small tasks.
+5. Break one thing the new tests cover, see them go red, restore it (rule G3). When fixing a finding, sweep
+   its whole class (rule G7).
+6. Report: files changed, commands with real pass/fail counts, Docker build and start result, contract
+   changes, deviations from the plan, risks and anything left open. On an `/orc` team the hand-off follows "Hand-off evidence" in `team-protocol.md`: every claim is command output or a
+   `path:line`, with the `tree:<hash>` from `tidi snapshot`, the check that each new test can fail, and the class
+   you swept for each finding. Short
+   for small tasks.
 
 ## Limits
 

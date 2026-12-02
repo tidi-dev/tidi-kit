@@ -273,10 +273,10 @@ A gate is a checkpoint with a recorded result. The ledger refuses shortcuts:
 | Gate | Passes only when | Cannot be faked because |
 |---|---|---|
 | `plan` | the BA really sent `PLAN_APPROVED` to the lead, after the PO's last version | the script looks for that recorded message from `ba`; the PO or the lead cannot approve |
-| `user_plan` | you said yes | it needs the `plan` gate first |
+| `user_plan` | you said yes | it needs the `plan` gate first. It is tied only to the requirement lines (`R-n`, `AC-n.m`) of `design.md`, so rewording a file list or a test name does not undo it |
 | `tests` | the test command really ran and exited 0 | only `run-tests` sets it, from the real exit code |
-| `review` | the reviewer really sent `REVIEW_APPROVED`, after the developer's last hand-off | same check as `plan`, for `reviewer` |
-| `audit` | Codex ran and found nothing critical or high | only the audit script sets it; if Codex cannot run, the gate is `BLOCKED` and work stops there |
+| `review` | the reviewer really sent `REVIEW_APPROVED`, after the developer's last hand-off | same check as `plan`, for `reviewer`. When the approval cites `tree:<hash>` (from `tidi snapshot`) it must be the tree on disk |
+| `audit` | Codex ran and nothing blocks under the audit policy (below) | only the audit script sets it; if Codex cannot run, the gate is `BLOCKED` and work stops there. `ACCEPTED` is the same gate after you accepted the open findings |
 | `docs` | docs were checked against the code | recorded with the files named |
 
 Each approval is tied to a fingerprint of the files it covered. If the plan or the code changes afterwards,
@@ -293,8 +293,49 @@ And an old approval cannot be reused for the changed file:
 tidi: gate plan: plans/…/plan.md changed after 'ba' sent PLAN_APPROVED. That approval does not cover this version; 'ba' has to approve it again.
 ```
 
-Loops are bounded. By default a plan, a review and the audit each get three rounds. At the limit
+Loops are bounded. By default a plan and a review get three rounds and the audit gets two. At the limit
 the lead stops and brings the open findings to you.
+
+### The audit: what blocks, and how a round-limit ends
+
+The first audit round is exhaustive: Codex lists every behaviour and security problem it can verify and sorts
+each finding into a kind. Round 2 is a follow-up: it gets the earlier findings and the files that changed since,
+says for each whether it is fixed, looks for regressions, and reports something new only if it is critical or
+high. Finding ids (`AUD-1`, `AUD-2`, ...) never change between rounds, so you can see the list shrink.
+
+| Blocks the audit | Never blocks (advisory: written down, not sent as a must-fix) |
+|---|---|
+| a critical or high `behaviour` or `security` finding, in any round | a low finding |
+| a medium `behaviour` or `security` finding, in round 1 | any `test-depth` or `plan-wording` finding, whatever its severity (a test that could be stronger, a plan sentence that is unclear) |
+| an earlier blocking finding that is not fixed | new medium findings in a follow-up round |
+| a requirement not delivered (`gap`) or delivered differently (`misread`) | a requirement delivered correctly with thin tests (`tests-thin`) |
+
+Codex's own PASS or FAIL is recorded but does not decide; the script applies this table. When the limit is
+reached with findings still open, the lead stops and asks you. Two commands exist for your answer, and neither
+works without `--by user` and your reason (they are written in the ledger and in the final report):
+
+```bash
+tidi audit show                                                 # every finding and its state
+tidi audit accept --all --by user --reason "known gaps, ship"   # or --findings AUD-1,AUD-3: gate becomes ACCEPTED
+tidi round extend audit --by user --reason "one more try"       # one more round, then run the audit again
+```
+
+`ACCEPTED` is not `PASSED`: `wf done` accepts it and prints the accepted findings. If the project changes after
+that, the gate goes `STALE` like any other approval. Do not edit `.tidi/config.json` to get past a limit.
+
+### Other checks added after the Game Cards demo
+
+- **Tree hash.** `tidi snapshot` prints `tree:<hash>` of the project's code. Hand-offs and review approvals cite it;
+  an approval for a tree that is no longer on disk is refused. Set `"gates": {"require_tree_hash": true}` in
+  `.tidi/config.json` to make citing it mandatory (default: warn).
+- **Starting point.** Without a commit, `git diff` has nothing to compare. `wf start` saves a file snapshot, the
+  audit lists the files changed since, and the lead asks whether to run `tidi baseline` (it shows what it would
+  commit and what it leaves out, such as `.env`, and commits only with `--yes`).
+- **Trace table.** The reviewer's report has a table `requirement | AC | test | mutation that turns it red`;
+  `tidi trace check <report>` fails on an empty cell.
+- **Pipes in test commands.** `tidi run-tests -- bash -c "make test | tail"` used to record `tail`'s exit code.
+  For bash and zsh the ledger now switches on `pipefail`; for other shells it records a warning.
+- **Dev rules and the scribe.** See [dev-rules.md](dev-rules.md).
 
 Everything can be traced: your request → requirements `R-1` → acceptance criteria `AC-1.2` → plan tasks →
 code and tests → review findings `REV-1` → audit findings `AUD-1`.
@@ -303,7 +344,7 @@ code and tests → review findings `REV-1` → audit findings `AUD-1`.
 
 | Work | Model | Why |
 |---|---|---|
-| Lead, PO, BA, developer, reviewer | Sonnet | Good and fast enough for almost everything |
+| Lead, PO, BA, developers, reviewer, scribe | Sonnet | Good and fast enough for almost everything |
 | Routine git and simple docs | Haiku | Cheap, and the task is mechanical |
 | Escalation | Opus | Only on evidence: the same failure twice with different approaches, an unresolved design conflict, or level 3 and 4 roles |
 | Counting, checking, recording | no model at all | A script does it. Scripts do not guess |

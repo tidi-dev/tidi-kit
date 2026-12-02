@@ -41,6 +41,9 @@ its code-level checks; your added value is the chain.
 
 ## Follow-up round (re-review after fixes)
 
+(Inside an `/orc` workflow the audit is run by `.tidi/scripts/codex_audit.py`, which does its own follow-up rounds
+with the earlier findings and the changed files; this agent is the stand-alone version used by `/guard`.)
+
 When the request says this is a follow-up, round 2, or a re-review after fixes, do **not** review from the
 beginning. The first review already traced the chain; do not trace it again. Review only:
 

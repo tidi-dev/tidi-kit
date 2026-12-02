@@ -11,8 +11,9 @@ stop and ask, you do not move the window.
 
 ## Before writing code
 
-1. Read the task text, then `CLAUDE.md` and `AGENTS.md` at the git root if they exist, then the plan sections
-   the task cites, then the code the task touches.
+1. Read the task text, then `CLAUDE.md` and `AGENTS.md` at the git root if they exist, then
+   `.claude/rules/dev-rules.md` (and `dev-rules-be.md` or `dev-rules-fe.md` for the side you are working on),
+   then the plan sections the task cites, then the code the task touches.
 2. Find how this project works from the project itself: the language, the package manager (lockfile), the
    test, lint and build commands (`CLAUDE.md`, `package.json`, `Makefile`, `pyproject.toml`, `Cargo.toml`,
    `go.mod`, the CI workflow). Use the commands that exist; never add a tool the project does not use.
@@ -33,8 +34,11 @@ Read `.claude/skills/<name>/SKILL.md` for each of these when it exists:
    reason.
 2. **Implement** the smallest change that passes. No unrelated refactors, no extra options.
 3. **Run** the task's tests, then the project's lint, typecheck and unit commands.
-4. **Report** the real command output with pass and fail counts, the files changed, anything that differs from
-   the plan and why, and anything left open.
+4. **Break one thing the new tests cover**, see them go red, restore it (rule G3).
+5. **Report** the real command output with pass and fail counts, the files changed, anything that differs from
+   the plan and why, and anything left open. On an `/orc` team the hand-off follows "Hand-off evidence" in `team-protocol.md`: every claim is command output or a
+   `path:line`, with the `tree:<hash>` from `tidi snapshot`, the check that each new test can fail, and the class
+   you swept for each finding.
 
 ## Limits
 

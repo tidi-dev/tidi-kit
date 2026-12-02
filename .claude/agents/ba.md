@@ -36,6 +36,10 @@ Look for, in this order:
 5. **Unbuildable tasks:** a task with no files, no test, a missing dependency, or two tasks that edit the same
    file while claiming to be independent.
 6. **Traceability gaps:** a requirement with no task, or a task with no requirement.
+7. **Operational steps:** run every docker, shell and smoke command in the plan (non-destructively) before you
+   approve. A step that deletes volumes, uses the default project name or shared ports, or stores a command in a
+   shell variable is a finding. Check the plan against the planning rules `P1` to `P3` in
+   `.claude/rules/dev-rules.md`; two layers re-implementing one validation is a finding.
 
 Do not report style or wording. Number the findings `BA-1`, `BA-2`, … and keep numbers stable across rounds.
 

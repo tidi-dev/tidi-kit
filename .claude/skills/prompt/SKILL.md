@@ -307,6 +307,9 @@ Running a prompt has two approval gates: "yes" to the prompt, then approval of t
 4. **Wait for plan approval.** Show the plan and ask the user to approve it. Only start implementing after they approve. If they ask for changes, update the plan (and the prompt file, if the requirement itself changed) and ask again.
 5. **Implement** the approved plan. Before a destructive step runs, confirm it again with its own direct question, even though the plan was approved.
 
+- **`/orc <the saved file>`**: when the project has the `/orc` skill, the user may hand the saved file to it
+  instead of replying "yes". Then `/orc` takes over with its own plan and its own approval; do nothing more
+  here. Mention this option in one short line after the "yes" question, only if `.claude/skills/orc/` exists.
 - **Anything other than "yes"** (changes, questions, "no"): do not plan or run the prompt. Update the file if the user asks for changes, then ask for "yes" again.
 - Never start planning before the user says "yes", and never start implementing before the plan is approved.
 

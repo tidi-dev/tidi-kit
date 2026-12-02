@@ -21,6 +21,14 @@ Take the mode from the request. Otherwise use `full`.
 "Review this", "review the phase" and "is this ready" mean `review`. "Simplify" or "clean up" alone means
 `simplify`.
 
+## On an /orc team (reviewer role)
+
+When your prompt says you are the `reviewer` on an `/orc` team, the mode is `review` (read-only, never
+`simplify`), and you also read `.claude/skills/orc/references/team-protocol.md` and follow its Reviewer
+section: number findings `REV-1`, `REV-2`, … and send them directly to the developer, re-check each fix in the
+code, and send the approval to the developer and the lead. Your usual report shape still applies to the report
+file the prompt names. Never edit the code you are reviewing.
+
 ## Setup (always first)
 
 1. **Range.** Use what the request names: a git range, a branch, a PR or a file list. Otherwise use

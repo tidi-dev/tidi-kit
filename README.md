@@ -1,9 +1,10 @@
 # tidi-kit
 
-**Version:** 2.0.0 (see `VERSION`) · **Author:** Dai Ho <contact@daiho.tech>
+**Version:** 2.1.0 (see `VERSION` and `CHANGELOG.md`) · **Author:** Dai Ho <contact@daiho.tech>
 
-A Claude Code starter kit: the `.claude/` folder (agents, commands, skills and templates) every new project
-starts from, so nothing is copied by hand. Each third-party skill is a reviewed local copy pinned to a commit.
+A Claude Code starter kit: the `.claude/` folder (agents, commands, skills and templates) and the `.tidi/` folder
+(the `/orc` team workflow's config and scripts) every new project starts from, so nothing is copied by hand.
+Each project gets its own independent copy. Projects never share agents, state or messages. Each third-party skill is a reviewed local copy pinned to a commit.
 Nothing is installed from the internet; each vendored skill's `PROVENANCE.md` records its upstream pin and local edits.
 
 ## Fetch the kit into a new project
@@ -18,21 +19,57 @@ git clone <your tidi-kit remote> ~/tidi/tidi-kit
 ```
 
 `install.sh` has these safety rules:
-- **No overwrites:** it copies `.claude/` file by file. A file that already exists is skipped and listed.
-- **Never touched:** it never touches `.env*`, `.dev.vars` or any existing settings file.
-- **Not copied:** `settings.local.json`, `.prompt/` and `worktrees/` never leave the kit.
+- **No overwrites:** it copies `.claude/` and `.tidi/` file by file. A file that already exists is skipped and
+  listed.
+- **Settings are merged, not replaced:** if the project already has `.claude/settings.json`, the kit adds its
+  own entries (deny rules, the Agent Teams flag, its hooks), keeps everything that is there, saves the previous
+  file in `.tidi/backups/`, and reports a `CONFLICT` instead of changing a value you set differently.
+  (Until 2.0.0 an existing settings file was left alone; `/orc` needs these entries.)
+- **Never touched:** `.env*`, `.dev.vars`, `settings.local.json`, your source, `CLAUDE.md`, `AGENTS.md`, `plans/`.
+- **Not copied:** `settings.local.json`, `.prompt/`, `worktrees/`, runtime state, backups and the kit's tests
+  never leave the kit.
+- **Repeatable:** a second run copies nothing and adds nothing.
 
 It also:
 - copies the kit's skeletons only; `BLUEPRINT.md` is written at the repo root by the `blueprint-gate` skill;
-- adds `.claude/` to the project's `.gitignore`.
+- gives the project its own identity in `.tidi/runtime/` and records the kit version in `.tidi/KIT_VERSION`;
+- adds `.claude/` and `.tidi/` to the project's `.gitignore`.
 
-Projects **don't commit** `.claude/`: it stays on your machine. Only this kit repo commits it. `BLUEPRINT.md`,
+Projects **don't commit** `.claude/` or `.tidi/`: they stay on your machine. Only this kit repo commits it. `BLUEPRINT.md`,
 `CLAUDE.md`, `DESIGN.md` and `plans/` are at the repo root and are committed. If a project's `.claude/` is lost
 (a fresh clone), run `install.sh` again, then `/kickoff`; it resumes at step 6 and rebuilds the agent's Project
 profile from the committed `CLAUDE.md` and plan.
 
-**Known limit:** the script only adds files. To pull later kit changes into an existing project, diff it
-against the kit for now (`diff -r ~/tidi/tidi-kit/.claude .claude`). An `--update` mode can come later.
+**Updating one project later** is explicit and per project, never automatic:
+
+```bash
+~/tidi/tidi-kit/install.sh --update --dry-run ~/path/to/repo   # what would change
+~/tidi/tidi-kit/install.sh --update ~/path/to/repo             # replaces kit files you have not changed; backs them up first
+~/tidi/tidi-kit/install.sh --rollback ~/path/to/repo           # undo the last update
+~/tidi/tidi-kit/install.sh --uninstall ~/path/to/repo          # remove unchanged kit files and the kit's settings entries
+```
+
+A kit file you customised in the project is kept and listed with a `diff` command to compare by hand.
+
+## /orc: one command, the smallest team that is safe
+
+```
+/orc Fix the typo in the README            → the lead fixes it alone, in seconds
+/orc Fix the login validation bug          → one developer helper, targeted tests
+/orc Implement CRUD APIs for products      → a team: PO and BA agree a plan, developer and reviewer
+                                             fix bugs between themselves, Codex audits the whole chain
+/orc status | messages | pause | resume | stop
+```
+
+`/orc` sizes the task (level 0 to 4), starts only the agents that level needs, and lets them message each other
+directly with Claude Code's Agent Teams. A step counts as done only on evidence the kit recorded: a test that
+ran, or an approval the independent role really sent. Start with [docs/orc-guide.md](docs/orc-guide.md); it is
+written for someone new to all of this. The optional laptop dashboard and the iTerm2 layout are in
+[docs/dashboard.md](docs/dashboard.md); what was built, tested and left untested is in
+[docs/orc-design-and-evidence.md](docs/orc-design-and-evidence.md).
+
+`/orc` sits beside the existing flow below. `/prompt`, `/make`, `/guard`, `/commit` and `/kickoff` work as
+before.
 
 ## How to use it
 
@@ -131,14 +168,21 @@ alone.
 | `.claude/agents/nextjs-fe-developer.md` | Generic React/Next.js implementer. Holds the mandatory UI rules, builds demo layouts before any UI code, and never runs e2e while coding; its Project profile is filled in at step 6. |
 | `.claude/agents/tailor.md` | Simplify-then-review agent. Reads the project's `CLAUDE.md` and `.claude/rules/*`. |
 | `.claude/agents/codex-reviewer.md` | Read-only review by OpenAI Codex. Checks the whole chain (your prompt, the design, the plan, the code) for misunderstandings, which is more than `tailor` does. Runs in every plan's `guard-phase` and as the second reviewer in `/guard`. |
+| `.claude/agents/po.md`, `ba.md`, `developer.md` | The `/orc` team's Product Owner (requirements and plan), Business Analyst (checks the plan against the code, answers developers) and stack-neutral developer. `tailor` is the team's reviewer; `nextjs-fe-developer` is its developer in React projects. |
 | `.claude/agents/git-manager.md` | Branch + PR commits. Never pushes to `main`; no AI attribution. |
 | `.claude/agents/planner.md` | Turns an approved design into a plan by following `writing-plans`, in its own context. Never implements. |
 | `.claude/agents/researcher.md` | Sourced, ranked research with a report, following the `research` skill. Read-only except the report. |
 | `.claude/agents/docs-manager.md` | Keeps `README.md`, `CLAUDE.md`, `DESIGN.md` and `docs/` in line with the code. Edits documentation only. |
 | `.claude/commands/` | `/kickoff`, `/make` (plan a task), `/guard` (quality gate: `tailor` simplifies, then `tailor` and Codex review in parallel, reconciled), `/commit`, `/draft-commit`. |
+| `.claude/skills/orc/` | The `/orc` skill, its step-by-step workflow for larger tasks, and the one-page message protocol the team follows. |
 | `.claude/skills/` | `brainstorm`, `research`, `writing-plans` (with `templates/`), `test-driven-development`, `verification-before-completion`, `systematic-debugging`, `writing-skills`, the `ponytail` set, the two `vercel-*` skills, `cloudflare`, `prompt`. |
 | `.claude/templates/` | `CLAUDE.template.md` and `DESIGN.template.md`: the skeletons `/kickoff` fills in and writes to the repo root as `CLAUDE.md` and `DESIGN.md`. `install.sh` does not create a root file; the `blueprint-gate` skill creates `BLUEPRINT.md` on first use. The `.template` names stop Claude Code from loading a skeleton as project instructions. |
-| `.claude/settings.json` | Deny rules for `.env`, key files, `~/.ssh` and `~/.aws`. |
+| `.claude/settings.json` | Deny rules for `.env`, key files, `~/.ssh` and `~/.aws`; the Agent Teams flag; refusal of messages from other sessions; the hooks that guard and record team messages. |
+| `.tidi/config.json` | Per-project policy: which agent and model does each role, which gates each level needs, the limits (active workers, correction rounds). Edit it in a project to customise that project only. |
+| `.tidi/scripts/` | `tidi_local.py` (the workflow ledger and gates), `hook.py` (keeps messages inside the team, records them), `codex_audit.py` (the independent Codex audit). Python standard library only. |
+| `.tidi/tests/` | Tests for those scripts and for the installer (`python3 -m unittest discover -s .tidi/tests`). Not copied into projects. |
+| `install.sh`, `install.py` | The installer: add-only install, settings merge, `--update`, `--rollback`, `--uninstall`, `--dry-run`. |
+| `dashboard/` | `tidi`, the optional read-only laptop dashboard, with its install script and tests. Not copied into projects. |
 
 ## What each project document holds
 
@@ -156,5 +200,8 @@ alone.
   throwaway repo).
 - **Third-party skills:** vendor them only by a reviewed copy, recorded in that skill's own `PROVENANCE.md`
   (upstream, pinned commit, license, local edits).
+- **Scripts and the installer:** run `python3 -m unittest discover -s .tidi/tests` and
+  `python3 -m unittest discover -s dashboard/tests` before and after a change. Bump `VERSION` and add a
+  `CHANGELOG.md` entry; then update projects one at a time with `install.sh --update`.
 - **Keep project text out:** no project names, domains or business rules in kit files. They belong in each
   project's `CLAUDE.md`, plan and `DESIGN.md`.

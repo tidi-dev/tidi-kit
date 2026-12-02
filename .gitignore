@@ -6,3 +6,9 @@
 # Local-only: kit-upgrader agent + its cache of the claudekit-engineer scan; plans
 agent/
 plans/
+
+# Tidi Kit: generated per-project state, never committed, never copied
+.tidi/runtime/
+.tidi/runtime-archive/
+.tidi/backups/
+__pycache__/

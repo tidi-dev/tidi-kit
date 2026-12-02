@@ -1,65 +1,14 @@
 #!/usr/bin/env bash
-# Copy tidi-kit's .claude/ into a project without overwriting anything.
-# Usage: install.sh [--dry-run] <target-repo>
+# Copy tidi-kit's .claude/ and .tidi/ into a project without overwriting anything.
+# Usage: install.sh [--dry-run] [--update | --rollback | --uninstall] <target-repo>
+#   (no mode)    add what is missing; existing files are skipped and listed; settings.json is merged
+#   --update     replace kit files the project has not changed (backed up first); changed files are kept
+#   --rollback   undo the last --update from .tidi/backups/
+#   --uninstall  remove unchanged kit files and the settings entries the kit added
+# The work is done by install.py (Python 3, standard library only).
 set -euo pipefail
 
-usage() { echo "Usage: $0 [--dry-run] <target-repo>" >&2; exit 2; }
-
-dry_run=0
-if [ "${1:-}" = "--dry-run" ]; then dry_run=1; shift; fi
-[ $# -eq 1 ] || usage
-
 kit_dir=$(cd "$(dirname "$0")" && pwd)
-[ -d "$1" ] || { echo "Not a directory: $1" >&2; exit 1; }
-target=$(cd "$1" && pwd)
-[ "$target" != "$kit_dir" ] || { echo "Target is the kit itself." >&2; exit 1; }
-
-copied=()
-skipped=()
-
-copy_file() { # <source> <path relative to target>
-  local dest="$target/$2"
-  if [ -e "$dest" ] || [ -L "$dest" ]; then
-    skipped+=("$2")
-  else
-    if [ $dry_run -eq 0 ]; then
-      mkdir -p "$(dirname "$dest")"
-      cp -p "$1" "$dest"
-    fi
-    copied+=("$2")
-  fi
-}
-
-# Only regular files under .claude/; local and personal files never leave the kit.
-while IFS= read -r -d '' src; do
-  rel=${src#"$kit_dir/"}
-  case "$rel" in
-    .claude/settings.local.json | .claude/.prompt/* | .claude/worktrees/* | */.DS_Store) continue ;;
-  esac
-  copy_file "$src" "$rel"
-done < <(find "$kit_dir/.claude" -type f -print0 | sort -z)
-
-# Projects don't commit .claude/ (only the kit repo does). CLAUDE.md, DESIGN.md, BLUEPRINT.md and plans/ stay
-# tracked. An existing ".claude", "/.claude" or "/.claude/" line counts as already ignored.
-added=()
-if ! { [ -f "$target/.gitignore" ] && grep -qxE '/?\.claude/?' "$target/.gitignore"; }; then
-  added+=(".claude/")
-fi
-if [ ${#added[@]} -gt 0 ] && [ $dry_run -eq 0 ]; then
-  {
-    if [ -s "$target/.gitignore" ] && [ -n "$(tail -c1 "$target/.gitignore")" ]; then echo; fi
-    echo "# tidi-kit: Claude Code config stays local"
-    printf '%s\n' "${added[@]}"
-  } >> "$target/.gitignore"
-fi
-
-prefix=""; [ $dry_run -eq 1 ] && prefix="(dry run) "
-echo "${prefix}tidi-kit -> $target"
-echo "${prefix}copied: ${#copied[@]} files"
-echo "${prefix}skipped (already there, left unchanged): ${#skipped[@]}"
-for f in ${skipped[@]+"${skipped[@]}"}; do echo "  - $f"; done
-if [ ${#added[@]} -gt 0 ]; then
-  echo "${prefix}.gitignore: added ${added[*]}"
-fi
-echo
-echo "Next: before you start, answer a few questions about your business. The answers go into BLUEPRINT.md."
+command -v python3 >/dev/null 2>&1 || { echo "python3 is required." >&2; exit 1; }
+[ $# -ge 1 ] || { echo "Usage: $0 [--dry-run] [--update | --rollback | --uninstall] <target-repo>" >&2; exit 2; }
+exec python3 "$kit_dir/install.py" "$@"

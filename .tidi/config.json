@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "limits": {
+    "max_active_workers": 2,
+    "review_rounds": 3,
+    "audit_rounds": 3,
+    "codex_timeout_sec": 540,
+    "active_stale_minutes": 30
+  },
+  "isolation": {
+    "allow_cross_session_messages": false
+  },
+  "events": {
+    "max_bytes": 5000000,
+    "message_preview_chars": 400
+  },
+  "roles": {
+    "lead": {"model": "sonnet", "escalate_model": "opus", "note": "the session that runs /orc"},
+    "po": {"agent": "po", "model": "sonnet", "escalate_model": "opus"},
+    "ba": {"agent": "ba", "model": "sonnet", "escalate_model": "opus"},
+    "developer": {"agent": "developer", "model": "sonnet", "routine_model": "haiku", "escalate_model": "opus"},
+    "reviewer": {"agent": "tailor", "model": "sonnet", "escalate_model": "opus"},
+    "researcher": {"agent": "researcher", "model": "sonnet", "escalate_model": "opus"},
+    "writer": {"agent": "docs-manager", "model": "sonnet", "routine_model": "haiku"},
+    "git": {"agent": "git-manager", "model": "haiku", "escalate_model": "sonnet"},
+    "codex": {"adapter": ".tidi/scripts/codex_audit.py", "model": null, "reasoning_effort": null}
+  },
+  "levels": {
+    "0": {"name": "trivial", "team": false, "roles": [], "gates": ["tests"],
+          "summary": "lead does it and verifies; no team, no plan, no audit"},
+    "1": {"name": "simple", "team": false, "roles": ["developer"], "gates": ["tests"],
+          "summary": "one developer subagent, targeted tests; review only when risk warrants"},
+    "2": {"name": "standard", "team": true, "roles": ["po", "ba", "developer", "reviewer", "codex", "writer", "git"],
+          "gates": ["plan", "user_plan", "tests", "review", "audit", "docs"],
+          "summary": "PO/BA loop, approved plan, build, review loop, Codex audit, docs, git"},
+    "3": {"name": "complex", "team": true, "roles": ["researcher", "po", "ba", "developer", "reviewer", "codex", "writer", "git"],
+          "gates": ["plan", "user_plan", "tests", "review", "audit", "docs"], "escalate": ["reviewer"],
+          "summary": "as standard, plus research and architecture review; reviewer on the stronger model"},
+    "4": {"name": "critical", "team": true, "roles": ["researcher", "po", "ba", "developer", "reviewer", "codex", "writer", "git"],
+          "gates": ["risk", "plan", "user_plan", "tests", "review", "audit", "user_release", "docs"],
+          "escalate": ["po", "ba", "reviewer"],
+          "summary": "as complex, plus a written risk assessment and the user's go-ahead before any high-risk action"}
+  }
+}

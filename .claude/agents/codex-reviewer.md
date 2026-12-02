@@ -95,7 +95,7 @@ R=$(mktemp -d)
 cat > "$R/prompt.md" <<'EOF'
 <the prompt below>
 EOF
-codex exec -s read-only --ephemeral --skip-git-repo-check -C "<project root>" \
+env -u OPENAI_API_KEY -u CODEX_API_KEY codex exec -s read-only --ephemeral --skip-git-repo-check -C "<project root>" \
   -o "$R/review.md" - < "$R/prompt.md" > "$R/log.txt" 2>&1
 echo "exit=$?"; cat "$R/review.md"
 ```
@@ -150,7 +150,8 @@ list "Fixed findings: confirmed / not fixed / partly fixed".
 
 If `codex` is missing, not logged in (`codex login status`), or exits non-zero: show the last 20 lines of
 `log.txt`, tell the caller to run `/codex:setup` (or `! codex login`), and stop. Never fall back to reviewing
-it yourself.
+it yourself. The `env -u` above keeps Codex on the ChatGPT login: an API key in the environment is never used,
+so a review can never be billed to a paid key by accident.
 
 ## 4. Report
 

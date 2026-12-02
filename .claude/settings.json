@@ -11,7 +11,66 @@
       "Read(**/*.pem)",
       "Read(**/*.key)",
       "Read(~/.ssh/**)",
-      "Read(~/.aws/**)"
+      "Read(~/.aws/**)",
+      "ListAgents"
+    ]
+  },
+  "env": {
+    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
+  },
+  "crossSessionInbound": "refuse",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "SendMessage|Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh -c 'h=\"${CLAUDE_PROJECT_DIR:-.}/.tidi/scripts/hook.py\"; if [ -f \"$h\" ]; then exec python3 \"$h\"; fi; echo \"tidi: BLOCKED. .tidi/scripts/hook.py is missing, so team membership cannot be checked.\" >&2; exit 2'"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "SendMessage|Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh -c 'h=\"${CLAUDE_PROJECT_DIR:-.}/.tidi/scripts/hook.py\"; if [ -f \"$h\" ]; then exec python3 \"$h\"; fi; exit 0'"
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh -c 'h=\"${CLAUDE_PROJECT_DIR:-.}/.tidi/scripts/hook.py\"; if [ -f \"$h\" ]; then exec python3 \"$h\"; fi; exit 0'"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh -c 'h=\"${CLAUDE_PROJECT_DIR:-.}/.tidi/scripts/hook.py\"; if [ -f \"$h\" ]; then exec python3 \"$h\"; fi; exit 0'"
+          }
+        ]
+      }
+    ],
+    "TeammateIdle": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh -c 'h=\"${CLAUDE_PROJECT_DIR:-.}/.tidi/scripts/hook.py\"; if [ -f \"$h\" ]; then exec python3 \"$h\"; fi; exit 0'"
+          }
+        ]
+      }
     ]
   }
 }

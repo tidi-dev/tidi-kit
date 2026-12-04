@@ -99,10 +99,12 @@ lead runs it and sends each finding to the role that owns it.
 2. On the next `PLAN_READY`: check that each finding is really fixed in the files, and look for new problems
    the fix created.
 3. On `PLAN_READY | part: final`, and only when no finding is open: read the whole folder once for
-   traceability, the dependencies between files, and the API constants. Then send `PLAN_APPROVED` to `po` and to
+   traceability, the dependencies between files, and that the plan agrees with `contract.md`, which you write
+   yourself before approving (`.claude/agents/ba.md` step 2a). Then send `PLAN_APPROVED` to `po` and to
    `main`, naming the version. In the message to `main`, add the task list: task id, files each task owns, what it depends on, the test that proves it, and
    which tasks may run at the same time (only tasks that share no file). Apply the splits in
-   `.claude/agents/ba.md` step 3: a backend track and a frontend track that start together.
+   `.claude/agents/ba.md` step 3: foundation tasks first (one backend, one frontend, together), then one task per
+   module, each of which a clone of the developer can take.
 4. Later, a developer may send `CLARIFICATION_REQUIRED`. Answer from the approved plan and the code with
    `CLARIFICATION_RESPONSE`. If the answer would change a requirement, do not decide it: send it to `main`.
 5. When the lead says developers are ready, send each one `TASK_ASSIGNED`.
@@ -123,27 +125,27 @@ lead runs it and sends each finding to the role that owns it.
 Both follow the Developer section above. When both are on a team, they also agree the API contract between
 themselves, because a real person would not route that through the lead.
 
-1. **Contract first.** The plan or the BA's task list names the contract's owner (normally `be-developer`) and
-   the file that holds it (OpenAPI, GraphQL schema, shared types, or the section of `design.md`). The owner
-   writes or confirms it before the consumer builds against it. No contract technology is added for this.
-   **API constants are always part of it.** One constant per endpoint, upper snake case (`GET_USER_DETAIL`,
-   `CREATE_ORDER`), in the one file the plan names. The names and methods come from the plan. `be-developer`
-   first creates the file with every name and an empty value, then writes each value in the task that adds the
-   route and announces it (`CLARIFICATION_RESPONSE | CT-n | CHANGED`). `fe-developer` uses the names only: no
-   path literal in its code or tests, mocks keyed by the name. An empty value means "not built yet", so the
-   frontend does not guess. It does not wait for the values to build layout, components and state. Neither of
-   them waits for the other's Docker files.
+1. **Contract first.** `contract.md` in the plan folder is the contract. The BA owns it and developers never edit
+   it. It lists every endpoint with its API constant (`GET_USER_DETAIL`, `CREATE_ORDER`), the error shape, the
+   check order, the concurrent-edit policy and the shared files. The backend foundation developer
+   (`be-developer-1`) writes the constants file with every name and the path the contract gives it; module
+   developers use it and never edit it; `fe-developer` uses the names only: no path literal in its code or tests,
+   mocks keyed by the name. Neither side waits for the other's Docker files.
 2. **Questions** about the contract go straight to the other developer as `CLARIFICATION_REQUIRED`, ids
    `CT-1`, `CT-2`, …; the answer is a `CLARIFICATION_RESPONSE` that names the file and line where the contract
    now says it. Both sides then work from that file, not from the message.
-3. **A change** to endpoints, fields, status codes, error shape or auth is announced by the owner as
-   `CLARIFICATION_RESPONSE | CT-n | CHANGED …` with the file updated first. The consumer sends `ACK`, updates its
-   client, types and tests, and says so. If the change alters a requirement or an acceptance criterion, the
-   owner also sends `CLARIFICATION_REQUIRED` to `ba`, which decides or asks the lead.
+3. **A change** to endpoints, fields, status codes, error shape or auth goes to `ba` as `CLARIFICATION_REQUIRED |
+   CT-n` with the contract id, the reason and the exact change. `ba` edits `contract.md`, approves the plan
+   again and announces `CLARIFICATION_RESPONSE | CT-n | CHANGED …` to every developer whose task cites that id.
+   Each sends `ACK`, updates its code and tests, and says so. If the change alters a requirement or an
+   acceptance criterion, `ba` asks the lead.
 4. **Missing behaviour** (what the user sees when something fails) is not a contract question: it goes to `ba`.
 5. **Reviewer findings** arrive at the developer who owns the file. A finding about the seam between them is sent
    to both, so neither assumes the other fixed it.
-6. **Shared files** (contract, shared types, compose file) are edited only by the owner the task names.
+6. **Shared files** (the constants file, shared types, error helper, database setup, compose files) belong to the
+   foundation task that creates them. A module developer (`be-developer-2` and up, `fe-developer-2` and up)
+   writes only inside its own module folder. A change it needs in a shared file goes to `ba`, who has the
+   foundation developer make it. Two clones never edit the same file.
 7. Never report a message as sent unless `SendMessage` was called. If messaging is unavailable (plain
    `claude -p` without teams), say so to the lead instead of pretending.
 

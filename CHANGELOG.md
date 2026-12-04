@@ -1,5 +1,32 @@
 # Changelog
 
+## 2.6.0 (2026-12-05)
+
+From the HRMS demo run and the review of it: the plan changed four times because building found contract gaps, and
+one backend developer ran from the start of the build to the end.
+
+Changed
+- **The BA writes the contract.** `plans/<folder>/contract.md` holds every endpoint with its API constant, method
+  and path, the error shape, the check order, the concurrent-edit policy and the list of shared files. Developers
+  read it and never edit it; a change goes to the BA, who edits it, approves the plan again and tells the
+  developers whose task cites that id. The PO no longer writes the contract and keeps counts out of gated text.
+  The reviewer checks the code against `contract.md`.
+- **Foundation first, then modules.** The BA splits a plan into foundation tasks (every shared file: constants
+  file with names and paths, shared types, error helper, database setup, test helpers, each side's Docker files)
+  and module tasks (one folder each). `be-developer-1` and `fe-developer-1` start together; as foundation pieces
+  finish, the lead starts a clone per module (`be-developer-2`, `be-developer-3`, `fe-developer-2`, ...) in
+  worktrees. A clone writes only inside its module and names its compose project after itself.
+- **Worker limits.** `limits.max_active_workers` is now the total (default 10, was 2; `0` = no limit) and the new
+  `limits.max_active_per_role` caps clones of one role (default 5 each for `developer`, `be-developer`,
+  `fe-developer`). A refused spawn says which limit it hit. A project's existing `config.json` keeps its own numbers
+  until you change them.
+
+Added
+- **Coding handbook** (`.claude/handbook/`, `docs/handbook.md`): general coding standards for any language, collected
+  gradually. `INDEX.md` lists the topic files; developers read the index and only the topics that fit; the
+  reviewer checks against them. The scribe proposes new entries and edits them after you approve. The code-style
+  rules (now `NAME-1`-`NAME-3`, `FUNC-1`-`FUNC-4`, `HYG-1`-`HYG-5`) moved there from `dev-rules.md` (`naming.md`, `functions.md`, `hygiene.md`, each entry with a `Bad:` and a `Good:` example), which keeps its 60-line limit for rules that came from findings.
+
 ## 2.5.0 (2026-12-05)
 
 From the HRMS demo run (`tidi-kit-feedback-hrms.md`), the items that held up when checked against the code.

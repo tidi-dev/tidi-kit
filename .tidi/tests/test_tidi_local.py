@@ -456,7 +456,44 @@ class HookTest(Base):
                   "tool_input": {"subagent_type": "Explore", "prompt": "x"}}
         self.assertEqual(run_hook(self.root, helper).returncode, 0)
 
+    def set_limits(self, **limits):
+        path = os.path.join(self.root, ".tidi", "config.json")
+        with open(path) as f:
+            cfg = json.load(f)
+        cfg["limits"].update(limits)
+        with open(path, "w") as f:
+            json.dump(cfg, f)
+
+    def test_per_role_limit_lets_clones_of_one_role_run_together_up_to_the_cap(self):
+        self.set_limits(max_active_workers=0, max_active_per_role={"be-developer": 3})        # 0 = no total limit
+        self.ok("wf", "start", "--level", "2", "--task", "x", env={"CLAUDE_CODE_SESSION_ID": "sess-1"})
+
+        def pre(name):
+            return {"hook_event_name": "PreToolUse", "tool_name": "Agent", "tool_use_id": "toolu_" + name,
+                    "tool_input": {"name": name, "subagent_type": "be-developer", "prompt": "x"}}
+        for n in ("be-developer-1", "be-developer-2", "be-developer-3"):
+            self.assertEqual(run_hook(self.root, pre(n)).returncode, 0, n)
+        r = run_hook(self.root, pre("be-developer-4"))
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("3 active be-developer workers", r.stderr)
+        fe = dict(pre("fe-developer-1"), tool_input={"name": "fe-developer-1", "subagent_type": "fe-developer", "prompt": "x"})
+        self.assertEqual(run_hook(self.root, fe).returncode, 0)          # another role is not counted against it
+
+    def test_total_limit_still_applies_across_roles(self):
+        self.set_limits(max_active_workers=2, max_active_per_role={})
+        self.ok("wf", "start", "--level", "2", "--task", "x", env={"CLAUDE_CODE_SESSION_ID": "sess-1"})
+
+        def pre(name):
+            return {"hook_event_name": "PreToolUse", "tool_name": "Agent", "tool_use_id": "toolu_" + name,
+                    "tool_input": {"name": name, "subagent_type": name, "prompt": "x"}}
+        self.assertEqual(run_hook(self.root, pre("ba")).returncode, 0)
+        self.assertEqual(run_hook(self.root, pre("developer")).returncode, 0)
+        r = run_hook(self.root, pre("reviewer"))
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("2 active workers in all", r.stderr)
+
     def test_worker_limit_counts_only_active_named_agents(self):
+        self.set_limits(max_active_workers=2)
         self.ok("wf", "start", "--level", "2", "--task", "x", env={"CLAUDE_CODE_SESSION_ID": "sess-1"})
         for name, aid in (("po", "apo-1"), ("ba", "aba-1")):
             run_hook(self.root, agent_post(name, aid))
@@ -472,6 +509,7 @@ class HookTest(Base):
 
     def test_spawns_sent_in_one_message_cannot_pass_the_limit_together(self):
         # Seen in a real run: three Agent calls in one message all reached PreToolUse before any had started.
+        self.set_limits(max_active_workers=2)
         self.ok("wf", "start", "--level", "2", "--task", "x", env={"CLAUDE_CODE_SESSION_ID": "sess-1"})
 
         def pre(name):

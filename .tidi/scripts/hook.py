@@ -140,15 +140,23 @@ def on_agent_pre(rt, d, session):
         busy = [a["name"] for a in r.get("agents", {}).values()
                 if a.get("name") and a.get("state") == "active" and now - a.get("last", 0) < stale]
         busy += [v["name"] + " (starting)" for v in pending.values()]
-        if len(busy) >= lim["max_active_workers"]:
-            verdict["busy"] = busy
+        # 0 means no limit. The total counts every active worker; the per-role limit counts clones of one role
+        # (be-developer-1, be-developer-2, ...), so five backend clones and five frontend clones can run at once.
+        total = lim.get("max_active_workers", 0)
+        role = rt.sender_role(ti["name"])
+        per_role = (lim.get("max_active_per_role") or {}).get(role, 0)
+        same = [n for n in busy if rt.sender_role(n.replace(" (starting)", "")) == role]
+        if total and len(busy) >= total:
+            verdict["busy"], verdict["limit"] = busy, f"{total} active workers in all"
+        elif per_role and len(same) >= per_role:
+            verdict["busy"], verdict["limit"] = same, f"{per_role} active {role} workers"
         else:
             pending[d.get("tool_use_id") or f"spawn-{now}"] = {"name": ti["name"], "ts": now}
         r["pending"] = pending
     rt.update_roster(session, reserve)
     if "busy" in verdict:
         return block(f"worker limit: {len(verdict['busy'])} workers are active ({', '.join(verdict['busy'])}); the "
-                     f"limit is {lim['max_active_workers']} (.tidi/config.json). Wait until one is idle, then spawn.")
+                     f"limit is {verdict['limit']} (.tidi/config.json). Wait until one is idle, then spawn.")
     return 0
 
 

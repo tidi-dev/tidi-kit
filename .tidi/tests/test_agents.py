@@ -115,13 +115,49 @@ def read(*parts):
 
 class DevRulesAndScribeTest(unittest.TestCase):
     def test_rule_files_exist_are_short_and_every_rule_has_an_id_and_status(self):
-        for name, prefix in (("dev-rules.md", "GPC"), ("dev-rules-be.md", "B"), ("dev-rules-fe.md", "F")):
+        for name, prefix in (("dev-rules.md", "GP"), ("dev-rules-be.md", "B"), ("dev-rules-fe.md", "F")):
             text = read(".claude", "rules", name)
             self.assertLessEqual(len(text.splitlines()), 60, f"{name} is read at every spawn; keep it short")
             ids = re.findall(r"^- \*\*([A-Z]\d+) `(candidate|active)`\*\*", text, re.M)
             self.assertTrue(ids, name)
             self.assertTrue(all(i[0][0] in prefix for i in ids), f"{name}: {ids}")
             self.assertEqual(len({i[0] for i in ids}), len(ids), f"{name}: duplicate rule id")
+
+    def test_the_handbook_index_lists_real_topics_with_ids_and_stays_small(self):
+        index = read(".claude", "handbook", "INDEX.md")
+        topics = re.findall(r"^\| `([\w-]+\.md)` \|", index, re.M)
+        self.assertEqual(set(topics), {"naming.md", "functions.md", "hygiene.md"})
+        for name in topics:
+            text = read(".claude", "handbook", name)
+            self.assertLessEqual(len(text.splitlines()), 150, f"{name}: split it into two topics")
+            for entry in re.split(r"(?m)^(?=- \*\*[A-Z]\d+ )", text)[1:]:
+                self.assertTrue(re.search(r"(?ms)^\s*Bad:\s*\n\s*```ts\n.*?```.*?^\s*Good:\s*\n\s*```ts\n.*?```", entry),
+                                f"{name}: every entry needs a bad and a good example: {entry[:40]}")
+            ids = re.findall(r"^- \*\*([A-Z]+-\d+)\*\* ", text, re.M)
+            self.assertTrue(ids, name)
+            self.assertEqual(len(set(ids)), len(ids), f"{name}: duplicate id")
+        self.assertEqual({f for f in os.listdir(os.path.join(KIT, ".claude", "handbook"))}, set(topics) | {"INDEX.md"})
+        prefixes = {"naming.md": ("NAME", 3), "functions.md": ("FUNC", 4), "hygiene.md": ("HYG", 5)}
+        for name, (prefix, count) in prefixes.items():       # each topic has its own prefix and its own counter
+            ids = re.findall(r"^- \*\*([A-Z]+-\d+)\*\* ", read(".claude", "handbook", name), re.M)
+            self.assertEqual(ids, [f"{prefix}-{i}" for i in range(1, count + 1)], name)
+
+    def test_handbook_is_read_by_developers_and_reviewer_and_edited_only_by_the_scribe(self):
+        for name in ("developer", "be-developer", "fe-developer", "nextjs-fe-developer", "tailor"):
+            self.assertIn(".claude/handbook/INDEX.md", agent(name)[1], name)
+        self.assertIn(".claude/handbook/", agent("scribe")[1])
+        for name in ("developer", "be-developer", "fe-developer", "nextjs-fe-developer", "po", "ba"):
+            self.assertNotIn("handbook/*.md", agent(name)[1])
+
+    def test_contract_is_owned_by_the_ba_and_developers_never_edit_plans(self):
+        ba = agent("ba")[1]
+        for must in ("contract.md", "Foundation first, then modules", "SF-n", "Contract changes"):
+            self.assertIn(must, ba)
+        self.assertIn("Do not write the contract", agent("po")[1])
+        for name in ("developer", "be-developer", "fe-developer", "nextjs-fe-developer"):
+            self.assertIn("plans/", agent(name)[1], name)
+        for name in ("be-developer", "fe-developer"):
+            self.assertIn("Foundation or module", agent(name)[1], name)
 
     def test_the_draft_rules_from_the_feedback_are_all_there(self):
         ids = set()

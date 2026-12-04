@@ -1,6 +1,6 @@
 # tidi-kit
 
-**Version:** 2.5.0 (see `VERSION` and `CHANGELOG.md`) · **Author:** Dai Ho <contact@daiho.tech>
+**Version:** 2.6.0 (see `VERSION` and `CHANGELOG.md`) · **Author:** Dai Ho <contact@daiho.tech>
 
 A Claude Code starter kit: the `.claude/` folder (agents, commands, skills and templates) and the `.tidi/` folder
 (the `/orc` team workflow's config and scripts) every new project starts from, so nothing is copied by hand.
@@ -184,6 +184,7 @@ alone.
 | `.claude/skills/orc/` | The `/orc` skill, its step-by-step workflow for larger tasks, and the one-page message protocol the team follows. |
 | `.claude/skills/` | `stack-discovery` (how the specialists learn a project's stack), `brainstorm`, `research`, `writing-plans` (with `templates/`), `test-driven-development`, `verification-before-completion`, `systematic-debugging`, `writing-skills`, the `ponytail` set, the two `vercel-*` skills, `cloudflare`, `prompt`. |
 | `.claude/templates/` | `CLAUDE.template.md` and `DESIGN.template.md`: the skeletons `/kickoff` fills in and writes to the repo root as `CLAUDE.md` and `DESIGN.md`. `install.sh` does not create a root file; the `blueprint-gate` skill creates `BLUEPRINT.md` on first use. The `.template` names stop Claude Code from loading a skeleton as project instructions. |
+| `.claude/handbook/` | The coding handbook: general coding standards for any language (names, function size, parameters, branching, errors), read by developers and the reviewer, collected a little at a time through the scribe. See [docs/handbook.md](docs/handbook.md). |
 | `.claude/settings.json` | Deny rules for `.env`, key files, `~/.ssh` and `~/.aws`; the Agent Teams flag; refusal of messages from other sessions; the hooks that guard and record team messages. |
 | `.tidi/config.json` | Per-project policy: which agent and model does each role, which gates each level needs, the limits (active workers, correction rounds). Edit it in a project to customise that project only. |
 | `.tidi/scripts/` | `tidi_local.py` (the workflow ledger and gates), `hook.py` (keeps messages inside the team, records them), `codex_audit.py` (the independent Codex audit). Python standard library only. |

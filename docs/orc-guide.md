@@ -392,8 +392,9 @@ command can hide a path. The kit limits workers per project; it does not limit t
 
 Everything in a project copy is yours to edit. Other projects are not affected.
 
-- **Models and limits:** `.tidi/config.json`. For example, to let three workers be active at once, set
-  `limits.max_active_workers` to `3`. To give this project's reviewer the stronger model, set
+- **Models and limits:** `.tidi/config.json`. For example, `limits.max_active_workers` (default `10`, `0` = no limit) caps all
+  active workers and `limits.max_active_per_role` (default `5` each for `developer`, `be-developer`, `fe-developer`) caps
+  clones of one role. To give this project's reviewer the stronger model, set
   `roles.reviewer.model` to `"opus"`.
 - **Who does a role:** the same file. `roles.developer.agent` names the agent file to use. A React project can
   point it at `nextjs-fe-developer`. Backend and frontend work have their own roles, `be-developer` and
@@ -445,7 +446,7 @@ install.sh --uninstall /path/to/project          # remove the kit from this proj
 | What you see | What it means | What to do |
 |---|---|---|
 | A teammate seems stuck | It is probably waiting for a permission answer in your session, or idle waiting for a message (idle is normal) | Look for a permission question in your session; `/orc status` shows who is active |
-| `worker limit: 2 workers are active…` | The project's limit of active workers is reached | Nothing: the lead retries when one goes idle. Raise `limits.max_active_workers` if your Mac has room |
+| `worker limit: N workers are active…` | The total limit, or the limit for one role, is reached (the message says which) | Nothing: the lead retries when one goes idle. Raise `limits.max_active_workers` or `limits.max_active_per_role` if your Mac has room |
 | `macOS reports critical memory pressure` | The Mac is short of memory, so no new worker starts | Close something heavy, then continue |
 | `… is not a member of this session's team` | An agent tried to message someone outside its team | Nothing: it was blocked. If it keeps happening, tell the lead who the teammates are |
 | `gate …: no PLAN_APPROVED message from 'ba'…` | The lead tried to pass a gate without the real approval | Let the BA (or reviewer) do its check |

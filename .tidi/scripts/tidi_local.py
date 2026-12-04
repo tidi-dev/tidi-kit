@@ -677,7 +677,9 @@ def cmd_policy(rt, level):
             target = r.get("agent") or r.get("adapter")
             print(f"  {role:<13} -> {target:<28} model: {model or 'Codex default (not set here)'}")
     lim = rt.config["limits"]
-    print(f"Limits: {lim['max_active_workers']} active workers, {lim['review_rounds']} correction rounds per review "
+    per = ", ".join(f"{r} {n or 'no limit'}" for r, n in (lim.get("max_active_per_role") or {}).items())
+    print(f"Limits: {lim['max_active_workers'] or 'no limit on'} active workers"
+          + (f" (per role: {per})" if per else "") + f", {lim['review_rounds']} correction rounds per review "
           f"stage, {lim['audit_rounds']} audit rounds (the user can extend or accept; see `tidi audit`, `tidi round extend`).")
     return 0
 

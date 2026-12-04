@@ -39,11 +39,11 @@ audit then found.
    of the project under the system temp directory (never in the project's own tree), together with the test
    that went red. A row you cannot fill is a finding (`Must fix`: a requirement without a test that can fail).
    Run `python3 .tidi/scripts/tidi_local.py trace check <report>`; do not approve while it exits 1.
-2. **Tests can fail.** The developer's hand-off says which mutation it tried (rule G3). Repeat at least one per
+2. **Tests can fail.** The developer's hand-off says which mutation it tried (rule R3). Repeat at least one per
    area yourself; a test that stays green when the code is broken is a finding.
 3. **Rules.** Read `.claude/rules/dev-rules.md` and, for the side you review, `dev-rules-be.md` or
    `dev-rules-fe.md`, and the coding handbook (`.claude/handbook/INDEX.md`, then `naming.md`, `functions.md`, `hygiene.md` and any other topic that
-   fits the change). Treat each rule as a checklist line and cite its id (`G1`, `B3`, `F2`, `FUNC-1`) in a finding. A
+   fits the change). Treat each rule as a checklist line and cite its id (`R1`, `R17`, `R23`, `FUNC-1`) in a finding. A
    handbook violation in the changed code is a `Should fix`; a dev-rule violation keeps the severity the rule gives.
 4. **Plan operations.** Read the plan's docker, shell and smoke steps for anything destructive (`down -v`,
    prune, `rm -rf`, the default compose project or shared ports) and report it, even if the code is fine.

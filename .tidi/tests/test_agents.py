@@ -115,13 +115,17 @@ def read(*parts):
 
 class DevRulesAndScribeTest(unittest.TestCase):
     def test_rule_files_exist_are_short_and_every_rule_has_an_id_and_status(self):
-        for name, prefix in (("dev-rules.md", "GP"), ("dev-rules-be.md", "B"), ("dev-rules-fe.md", "F")):
+        all_ids = []
+        for name in ("dev-rules.md", "dev-rules-be.md", "dev-rules-fe.md"):
             text = read(".claude", "rules", name)
             self.assertLessEqual(len(text.splitlines()), 60, f"{name} is read at every spawn; keep it short")
-            ids = re.findall(r"^- \*\*([A-Z]\d+) `(candidate|active)`\*\*", text, re.M)
+            ids = re.findall(r"^- \*\*(R\d+) `(candidate|active)`\*\*", text, re.M)
             self.assertTrue(ids, name)
-            self.assertTrue(all(i[0][0] in prefix for i in ids), f"{name}: {ids}")
-            self.assertEqual(len({i[0] for i in ids}), len(ids), f"{name}: duplicate rule id")
+            all_ids += [i[0] for i in ids]
+        # one counter for every rule file: R1, R2, ... in order, no gaps, no duplicates, no old G/P/B/F ids
+        self.assertEqual(all_ids, [f"R{i}" for i in range(1, len(all_ids) + 1)])
+        for name in ("dev-rules.md", "dev-rules-be.md", "dev-rules-fe.md"):
+            self.assertFalse(re.search(r"^- \*\*[GPBF]\d+ ", read(".claude", "rules", name), re.M), name)
 
     def test_the_handbook_index_lists_real_topics_with_ids_and_stays_small(self):
         index = read(".claude", "handbook", "INDEX.md")
@@ -142,10 +146,12 @@ class DevRulesAndScribeTest(unittest.TestCase):
             ids = re.findall(r"^- \*\*([A-Z]+-\d+)\*\* ", read(".claude", "handbook", name), re.M)
             self.assertEqual(ids, [f"{prefix}-{i}" for i in range(1, count + 1)], name)
 
-    def test_handbook_is_read_by_developers_and_reviewer_and_edited_only_by_the_scribe(self):
+    def test_handbook_is_read_by_developers_and_reviewer_and_never_edited_by_the_scribe(self):
         for name in ("developer", "be-developer", "fe-developer", "nextjs-fe-developer", "tailor"):
             self.assertIn(".claude/handbook/INDEX.md", agent(name)[1], name)
-        self.assertIn(".claude/handbook/", agent("scribe")[1])
+        scribe = agent("scribe")[1]
+        self.assertIn("Never edit `.claude/handbook/`", scribe)            # the scribe feeds rules only
+        self.assertIn("`R1`", scribe)
         for name in ("developer", "be-developer", "fe-developer", "nextjs-fe-developer", "po", "ba"):
             self.assertNotIn("handbook/*.md", agent(name)[1])
 
@@ -159,13 +165,11 @@ class DevRulesAndScribeTest(unittest.TestCase):
         for name in ("be-developer", "fe-developer"):
             self.assertIn("Foundation or module", agent(name)[1], name)
 
-    def test_the_draft_rules_from_the_feedback_are_all_there(self):
-        ids = set()
+    def test_the_rules_from_the_feedback_are_all_there(self):
+        ids = []
         for name in ("dev-rules.md", "dev-rules-be.md", "dev-rules-fe.md"):
-            ids |= set(re.findall(r"^- \*\*([A-Z]\d+) ", read(".claude", "rules", name), re.M))
-        want = {f"G{i}" for i in range(1, 10)} | {f"B{i}" for i in range(1, 5)} | {f"F{i}" for i in range(1, 7)} \
-            | {f"P{i}" for i in range(1, 4)}
-        self.assertEqual(want - ids, set())
+            ids += re.findall(r"^- \*\*(R\d+) ", read(".claude", "rules", name), re.M)
+        self.assertEqual(len(ids), 29)          # the 22 rules of the Game Cards draft plus 7 from the HRMS run
 
     def test_developers_the_reviewer_po_and_ba_are_told_to_read_them(self):
         for name, needle in (("be-developer", "dev-rules-be.md"), ("fe-developer", "dev-rules-fe.md"),

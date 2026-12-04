@@ -45,10 +45,11 @@ developer and the reviewer read the same thing. Example (`FUNC-1`, at most 2 par
 
 ## How it grows
 
-After the audit, the scribe (see [dev-rules.md](dev-rules.md)) writes a proposal. A general coding standard it
-finds in a review or audit, or one you ask for, goes to a topic file, with its source: a finding id, or a named
-published style guide. You approve each entry by its heading, and the scribe edits the file only after that.
-Entries have no status: the scribe only adds one after you approve it, so every entry in the handbook is one you accepted.
+The handbook holds standards, not lessons from bugs. It grows from published style guides (research, for example with
+the `researcher` agent) and from what you ask for, and you approve each entry before it goes in. The scribe does
+**not** write to it: the scribe turns bugs the reviewer and the audit found into rules (`R1`, `R2`, ...) in
+`.claude/rules/dev-rules*.md`; see [dev-rules.md](dev-rules.md).
+Entries have no status: nothing goes in without your approval, so every entry is one you accepted.
 Each topic file has its own id prefix and counter (`NAME-1`, `FUNC-1`, ...), so one can grow without renumbering
 another. A new topic is a new file with an `INDEX.md` line and its own id prefix.
 
@@ -60,5 +61,5 @@ an entry, copy it into the kit's handbook by hand and run `python3 -m unittest d
 | It is | Put it in |
 |---|---|
 | a standard that holds in any language (naming, function size, errors, tests, API design, UI behaviour) | the handbook |
-| a mistake this project's reviews or audits found more than once | `.claude/rules/dev-rules*.md` |
+| a mistake this project's reviews or audits found (for example a PATCH that changed fields it was not sent) | `.claude/rules/dev-rules*.md`, written by the scribe, ids `R<n>` |
 | a planning rule for the PO and BA | `.claude/rules/dev-rules.md` (`P`) |

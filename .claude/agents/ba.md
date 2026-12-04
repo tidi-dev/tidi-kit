@@ -41,7 +41,7 @@ Look for, in this order:
 6. **Traceability gaps:** a requirement with no task, or a task with no requirement.
 7. **Operational steps:** run every docker, shell and smoke command in the plan (non-destructively) before you
    approve. A step that deletes volumes, uses the default project name or shared ports, or stores a command in a
-   shell variable is a finding. Check the plan against the planning rules `P1` to `P3` in
+   shell variable is a finding. Check the plan against the planning rules `R11` to `R14` in
    `.claude/rules/dev-rules.md`; two layers re-implementing one validation is a finding.
 
 8. **The contract.** Every task that touches an endpoint, an error response or a shared file must agree with

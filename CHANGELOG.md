@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.7.0 (2026-12-05)
+
+From the HRMS demo run: the lessons its reviews and audits found, turned into rules through the scribe.
+
+Changed
+- **Every rule id is `R<n>`** (R for rule), one counter across `dev-rules.md`, `dev-rules-be.md` and `dev-rules-fe.md`
+  (`R1` to `R29`). The old `G`, `P`, `B` and `F` prefixes are gone: nobody cloning the kit could tell what they meant.
+  The reviewer, PO, BA and developer agents and `docs/dev-rules.md` cite the new ids.
+- **The scribe feeds rules only.** It may not edit `.claude/handbook/`, which grows from published standards and from
+  what the user asks for. It reads the handbook only to avoid writing a rule the handbook already says.
+- **`active` means seen in two workflows** (rounds of one run count once), or approved by the user.
+- **Seven new rules from the HRMS run** (`R10` test cleanup deletes only what the run created, `R14` probe what a
+  plan names, `R19` stages before a controller, `R20` list rows and total from one snapshot, `R21` logs carry no raw
+  error text, `R28` an edit form sends only changed fields, `R29` an async result lands only on the view that
+  started it), and wording updates and promotions to existing rules (`R2`, `R3`, `R8`, `R9`, `R12`, `R13`, `R15`,
+  `R16`). The scribe merged two draft rules into existing ones and dropped six that 2.5.0 and 2.6.0 already cover
+  (plans are not edited by developers, one contract file, scope tier, concurrent-edit policy) or that came from one
+  finding in one place.
+
 ## 2.6.0 (2026-12-05)
 
 From the HRMS demo run and the review of it: the plan changed four times because building found contract gaps, and

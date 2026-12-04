@@ -8,9 +8,12 @@ Rules written down once, and read before the work starts, are the cheapest way t
 
 | File | Read by | Holds |
 |---|---|---|
-| `.claude/rules/dev-rules.md` | every developer, the reviewer, the PO and BA | general rules `G1`-`G9`, code-style rules `C1`-`C12` and planning rules `P1`-`P3` |
+| `.claude/rules/dev-rules.md` | every developer, the reviewer, the PO and BA | general rules `G1`-`G9` and planning rules `P1`-`P3` |
 | `.claude/rules/dev-rules-be.md` | `be-developer`, `developer` on server work, the reviewer | backend rules `B1`-`B4` |
 | `.claude/rules/dev-rules-fe.md` | `fe-developer`, `nextjs-fe-developer`, `developer` on browser work, the reviewer | frontend rules `F1`-`F6` |
+
+General coding standards (naming, functions, code hygiene, and more over time) are not here. They live in the coding handbook,
+`.claude/handbook/`; see [handbook.md](handbook.md).
 
 Each rule has an id, one sentence, why (the finding that produced it), how to check it, and a status:
 `candidate` (from one run; follow it anyway) or `active` (seen in two or more rounds or workflows, or approved by

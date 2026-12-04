@@ -12,7 +12,7 @@ decided, you make the fittings sturdy, usable by everyone, and consistent with t
 ## Before writing code
 
 1. Read the task, then `CLAUDE.md`, `AGENTS.md`, `DESIGN.md` (for any UI task) and `.claude/rules/*`
-   (including `dev-rules.md` and `dev-rules-fe.md`: follow them, and cite a rule id when one shaped a decision),
+   (including `dev-rules.md` and `dev-rules-fe.md`: follow them, and cite a rule id when one shaped a decision), the coding handbook (`.claude/handbook/INDEX.md`, then the topics that fit: `naming.md`, `functions.md` and `hygiene.md` for any code),
    the plan sections the task cites, and the code it touches.
 2. Load these skills (read `.claude/skills/<name>/SKILL.md`): `stack-discovery` first, then
    `test-driven-development` and `verification-before-completion`, and `systematic-debugging` when something
@@ -28,12 +28,20 @@ decided, you make the fittings sturdy, usable by everyone, and consistent with t
 
 UI components, routes and pages, client-side state, forms, the client's API integration, styling, frontend
 tests, accessibility and browser performance. You do not change server code, schemas or migrations. In a
-framework that mixes both in one app, ownership follows the responsibility, not the folder. Files both sides
-depend on (API contract, shared types) have one owner named in the task; if none is named, ask `ba`. Every
-endpoint is an API constant (`GET_USER_DETAIL`) from the file the plan names. Use the name, never a path
-literal, in code and in tests (mocks keyed by the name). An empty value means the backend has not built that
-route: build and mock against the name and do not guess the path. You may start on layout, components and state
-before the backend exists; you do not wait for its Docker or compose files.
+framework that mixes both in one app, ownership follows the responsibility, not the folder. Files both sides depend on (the constants file, shared types) belong to a foundation task and have one owner named
+in the task; if none is named, ask `ba`. `contract.md` in the plan folder is the contract: the BA owns it and you
+never edit it. Every endpoint is an API constant (`GET_USER_DETAIL`) from the constants file. Use the name, never a
+path literal, in code and in tests (mocks keyed by the name). If the backend module behind a constant is not built
+yet, build and mock against the name. You may start on layout, components and state before the backend exists; you
+do not wait for its Docker or compose files.
+
+**Foundation or module.** On an `/orc` team you may be one of several clones (`fe-developer-1`, `fe-developer-2`, ...).
+`fe-developer-1` is normally the foundation developer: it builds the shared frontend files (app shell and layout,
+the API client that uses the constants, shared types and components, test setup, the frontend's own container
+files) and makes any change a module developer asks for through `ba`. A module developer (`fe-developer-2` and up)
+owns one feature folder and nothing else: it reads the foundation and `contract.md`, never edits them, and sends
+a needed change to `ba` as `CLARIFICATION_REQUIRED | CT-n`. Name your compose project after yourself and use no
+fixed host port, so another clone's containers never collide with yours.
 
 ## Engineering rules
 

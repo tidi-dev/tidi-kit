@@ -77,20 +77,24 @@ hard concurrency, security-critical design or risky migrations). Change this per
 
 ## How they talk
 
-For a full-stack task the contract owner (normally `be-developer`) writes or confirms the API contract in the
-project's existing form (OpenAPI, GraphQL schema, shared types, or a section of `design.md`) before the
-consumer builds on it. Questions and changes go **directly** between them with `SendMessage`
-(`CLARIFICATION_REQUIRED` / `CLARIFICATION_RESPONSE`, ids `CT-n`), and the file is updated first. Missing
-behaviour ("what does the user see when delete fails?") goes to the BA. Review findings go to whoever owns the
-file, and to both when the problem is at the seam. The lead does not relay. The exact rules are in
+For a full-stack task the BA writes the contract, `plans/<folder>/contract.md`, before it approves the plan:
+every endpoint with its API constant (`GET_USER_DETAIL`), the error shape, the check order, the concurrent-edit
+policy and the list of shared files. Developers read it and never edit it. A change goes to the BA
+(`CLARIFICATION_REQUIRED | CT-n`), who edits the file, approves the plan again and tells every developer whose
+task cites that id. Missing behaviour ("what does the user see when delete fails?") also goes to the BA. Review
+findings go to whoever owns the file. The lead does not relay. The exact rules are in
 `.claude/skills/orc/references/team-protocol.md`, "Specialist developers".
 
-Every endpoint is an API constant in one file the plan names (`GET_USER_DETAIL`, `CREATE_ORDER`). The frontend
-uses the names only; the backend fills in the value when it adds the route. So the two developers start together:
-the frontend builds layout and components while the backend builds schema and API, and neither waits for the
-other's Docker files.
+**Foundation first, then modules.** The BA splits the plan into foundation tasks and module tasks.
+`be-developer-1` and `fe-developer-1` start together and build the shared files (the API constants file with every
+name and path, shared types, error helper, database setup, test helpers, each side's own Docker files). As the
+foundation pieces finish, the lead starts a clone for each module (`be-developer-2` for `departments/`,
+`be-developer-3` for `employees/`, `fe-developer-2`, ...), each in its own worktree, each writing only inside its own
+folder. A module that needs a shared file changed asks the BA. The frontend uses the constant names only.
 
-The default limit of two *active* workers still holds; idle teammates do not count.
+The kit limits active workers in `.tidi/config.json`: `limits.max_active_workers` for all (default 10, `0` = no limit)
+and `limits.max_active_per_role` for clones of one role (default 5 each). Idle teammates do not count. Each clone costs
+tokens and memory, so the lead starts only as many as the plan has independent modules.
 
 ## Examples
 

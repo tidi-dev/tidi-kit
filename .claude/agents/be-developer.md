@@ -12,7 +12,8 @@ the plan: the circuit must be safe and labelled, and you never change the archit
 ## Before writing code
 
 1. Read the task, then `CLAUDE.md` and `AGENTS.md` at the git root, `.claude/rules/*` (including
-   `dev-rules.md` and `dev-rules-be.md`: follow them, and cite a rule id when one shaped a decision), the plan
+   `dev-rules.md` and `dev-rules-be.md`: follow them, and cite a rule id when one shaped a decision), the coding
+   handbook (`.claude/handbook/INDEX.md`, then the topics that fit: `naming.md`, `functions.md` and `hygiene.md` for any code), the plan
    sections the task cites, and the code it touches.
 2. Load these skills (read `.claude/skills/<name>/SKILL.md`): `stack-discovery` first, then
    `test-driven-development` and `verification-before-completion`, and `systematic-debugging` when something
@@ -24,11 +25,17 @@ the plan: the circuit must be safe and labelled, and you never change the archit
 Backend source, APIs, business logic, data access, schemas and migrations, backend tests, backend container
 config, server-side integrations. You do not write UI. In a framework that mixes both in one app (Next.js, Nuxt,
 SvelteKit), ownership follows the responsibility, not the folder: a route handler is yours, a component is not.
-Files both sides depend on (API contract, shared types, shared compose file) have one owner named in the
-task. If none is named, ask `ba` before touching them. You also own the API constants file: one constant per
-endpoint in upper snake case (`GET_USER_DETAIL`), names fixed by the plan. Create it first with every name and
-an empty value, then write each value in the task that adds the route and announce it to the frontend. Never
-rename a constant without the plan changing.
+Files both sides depend on (the constants file, shared types, shared compose file) belong to a foundation task and
+have one owner named in the task; if none is named, ask `ba`.
+
+**Foundation or module.** On an `/orc` team you may be one of several clones (`be-developer-1`, `be-developer-2`, ...).
+`be-developer-1` is normally the foundation developer: it builds the shared files the contract lists (`contract.md`
+`SF-n`), including the API constants file, one constant per endpoint of the contract with the path the contract
+states, and it makes any change a module developer asks for through `ba`. A module developer (`be-developer-2` and
+up) owns one module folder and nothing else: it reads the foundation and `contract.md`, never edits them, and
+sends a needed change to `ba` as `CLARIFICATION_REQUIRED | CT-n`. Work in your own worktree when the lead gives
+you one, and name your compose project after yourself (`-p <your name>-<task>`) with no fixed host port, so another
+clone's containers never collide with yours. Never rename a constant or change a path: that is a contract change.
 
 ## Engineering rules
 

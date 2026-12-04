@@ -75,17 +75,19 @@ The aim is the fewest workers that keep the work correct.
 
 - Never start both specialists for a task that touches one side. For a full-stack feature start both
   together, as soon as the BA's task list names a backend track and a frontend track with no shared file: the
-  frontend builds layout and components while the backend builds schema and API, and they meet at the API
-  constants file (see `ba.md` step 3). The frontend does not wait for the backend's compose files or scaffold.
+  frontend builds layout and components while the backend builds schema and API, and they meet at `contract.md`
+  and the API constants file (see `ba.md` steps 2a and 3). The frontend does not wait for the backend's compose files or scaffold.
   Start the second specialist later only when the BA's list gives a stated reason.
 - In a framework that mixes both sides in one app (Next.js, Nuxt, SvelteKit), split by responsibility: route
   handlers and data access go to `be-developer`, components go to `fe-developer`. If a task cannot be split
   cleanly, give it to one developer and say so.
 - A project whose `/kickoff` tailored `nextjs-fe-developer` keeps using it for UI. Do not run it and
   `fe-developer` on the same task.
-- The worker limit (`limits.max_active_workers`, default 2) counts only *active* workers; idle teammates do
-  not count. A full-stack feature with `ba`, `be-developer`, `fe-developer` and `reviewer` stays within it
-  because they wait on each other. Raise the limit in `.tidi/config.json` only if spawns are refused.
+- The worker limits count only *active* workers; idle teammates do not count. `limits.max_active_workers` is the
+  total (default 10, 0 = no limit) and `limits.max_active_per_role` caps clones of one role (default 5 each for
+  `developer`, `be-developer` and `fe-developer`, 0 = no limit). A refused spawn says which limit it hit; wait
+  until one is idle, or raise the number in `.tidi/config.json` if the machine has room. Each clone uses
+  tokens and memory, so start only as many as the BA's task list has independent modules.
 - Model: `sonnet` by default for both; `tidi policy` prints it. `haiku` (`routine_model`) only for formatting, text and
   other repetitive low-risk edits. Escalate with
   `tidi escalate --role be-developer|fe-developer --reason "<evidence>"` after two failed different
@@ -126,13 +128,12 @@ requirement or an acceptance criterion changes, the user approves that change ag
    with the full roster in its spawn prompt. Developers started before the reviewer exists cannot message it,
    and then every hand-off goes through you, which the protocol forbids. Role line for a developer: "Wait for
    TASK_ASSIGNED from ba." Then message `ba`: developers are ready, send the assignments.
-   (Start the reviewer together with at most one developer in the same message: the hook counts a worker that is
-   still starting, and the default limit is two active workers. Start the second developer in the next message,
-   once the reviewer is idle again.)
-2. Default: one developer, tasks in dependency order. Run two developers at once only when the BA's task
-   list says the tasks share no file and neither depends on the other; see "Parallel developers" first.
-   A back-end and a front-end task that share only the written contract and the API constants file is the
-   usual safe pair, and for a full-stack feature it is the expected one.
+   (If a spawn is refused for the worker limit, start the rest in the next message, once a teammate is idle.)
+2. Default for a small plan: one developer, tasks in dependency order. For a full-stack plan with modules the BA's
+   task list is the schedule: start the foundation developers first (`be-developer-1` and `fe-developer-1`, which
+   share no file), and as each foundation task the BA names is done, start a clone for each module task that
+   depends only on it (`be-developer-2`, `be-developer-3`, `fe-developer-2`, ...), in worktrees. See "Parallel
+   developers". The contract, `plans/<folder>/contract.md`, is the BA's; developers read it and never edit it.
 3. The developer works test-first, asks `ba` directly when the plan is unclear, and sends
    `IMPLEMENTATION_READY` to `reviewer` when the tasks are done, with the evidence the protocol asks for (tree
    hash, command output, the mutation it tried, the class it swept).
@@ -248,20 +249,32 @@ and the audit found nothing worth learning.
 
 ## Parallel developers
 
-Use two developers only when all of these hold: the BA's task list says the tasks share no file; neither
-depends on the other; the shared contract (types, routes, schemas) is already written; and the work is big
-enough that waiting matters.
+Run several developers at once only when the BA's task list says the tasks share no file, none depends on a
+task that is not done, the contract (`contract.md`) is written, and the work is big enough that waiting
+matters. The usual shape for a full-stack plan:
 
-- Name them `developer-1` and `developer-2` (or `be-developer-1`, `be-developer-2`, `fe-developer-1`, …), give each its own task ids and file list, and add
-  `isolation: "worktree"` to each Agent call so each works in its own git worktree.
+1. **Wave 1, foundation.** `be-developer-1` and `fe-developer-1` start together. They build the shared files the
+   contract lists (the constants file, shared types, error helper, database setup, test helpers, container
+   files). They share no file.
+2. **Wave 2, modules.** As each foundation task that a module needs is done, start one clone per module task, each
+   owning one folder: `be-developer-2` for `departments/`, `be-developer-3` for `employees/`, `fe-developer-2`,
+   and so on, up to the limits. A clone does not edit the foundation or `contract.md`; if it needs a change it
+   asks `ba`, and the foundation developer (still running, or restarted) makes it.
+3. **Wave 3, integration.** The BA's integration task joins backend and frontend modules, then the tests run on
+   the whole tree.
+
+- Give each clone its own task ids and file list, and add `isolation: "worktree"` to each Agent call so each works
+  in its own git worktree. Name each clone with its number: `developer-1`, `be-developer-2`, `fe-developer-3`.
 - A worktree does not contain `.claude/` or `.tidi/` (they are not committed). Put the absolute path of this
   project in the spawn prompt and tell the developer to read the kit files and the plan from there.
 - A worktree developer makes one checkpoint commit on its own worktree branch when its tasks pass. It never
-  pushes.
+  pushes. Its Docker compose project name contains its own name, with no fixed host port.
 - Integrate one branch at a time into the main working tree without committing:
   `git merge --squash <branch>` then `git reset -q`. If a merge reports a conflict, stop: the file
   ownership was wrong; give the conflict to the BA.
-- After both are in, run the tests on the combined tree (`tidi run-tests -- …`), and only then start review.
+- After every branch is in, run the tests on the combined tree (`tidi run-tests -- …`), and only then start
+  review. Each clone may cite `paths:<hash>` from `tidi snapshot --paths <its folders>`; the review gate takes
+  the whole `tree:<hash>`.
 - When unsure, run the tasks one after another. Sequential work is always allowed.
 
 ## Resume

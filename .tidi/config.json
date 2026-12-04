@@ -1,7 +1,8 @@
 {
   "schema": 1,
   "limits": {
-    "max_active_workers": 2,
+    "max_active_workers": 10,
+    "max_active_per_role": {"developer": 5, "be-developer": 5, "fe-developer": 5},
     "review_rounds": 3,
     "audit_rounds": 2,
     "codex_timeout_sec": 540,

@@ -31,6 +31,7 @@ ask.
    - the task text;
    - `CLAUDE.md` at the repo root, and `.claude/rules/*` if present (including `dev-rules.md` and
      `dev-rules-fe.md`: follow them);
+   - `.claude/handbook/INDEX.md` and the topics that fit (`naming.md`, `functions.md` and `hygiene.md` for any code);
    - `DESIGN.md` at the repo root, for any task that touches the UI;
    - the plan's `plan.md` (Global Constraints, Review Focus), the phase file, and the `design.md` sections the
      task cites;

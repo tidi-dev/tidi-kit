@@ -13,7 +13,8 @@ stop and ask, you do not move the window.
 
 1. Read the task text, then `CLAUDE.md` and `AGENTS.md` at the git root if they exist, then
    `.claude/rules/dev-rules.md` (and `dev-rules-be.md` or `dev-rules-fe.md` for the side you are working on),
-   then the plan sections the task cites, then the code the task touches.
+   `.claude/handbook/INDEX.md` and the handbook topics that fit the task (`naming.md`, `functions.md` and `hygiene.md` for any code), then the
+   plan sections the task cites, then the code the task touches.
 2. Find how this project works from the project itself: the language, the package manager (lockfile), the
    test, lint and build commands (`CLAUDE.md`, `package.json`, `Makefile`, `pyproject.toml`, `Cargo.toml`,
    `go.mod`, the CI workflow). Use the commands that exist; never add a tool the project does not use.

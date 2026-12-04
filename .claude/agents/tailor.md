@@ -42,14 +42,18 @@ audit then found.
 2. **Tests can fail.** The developer's hand-off says which mutation it tried (rule G3). Repeat at least one per
    area yourself; a test that stays green when the code is broken is a finding.
 3. **Rules.** Read `.claude/rules/dev-rules.md` and, for the side you review, `dev-rules-be.md` or
-   `dev-rules-fe.md`. Treat each rule as a checklist line and cite its id (`G1`, `B3`, `F2`) in a finding.
+   `dev-rules-fe.md`, and the coding handbook (`.claude/handbook/INDEX.md`, then `naming.md`, `functions.md`, `hygiene.md` and any other topic that
+   fits the change). Treat each rule as a checklist line and cite its id (`G1`, `B3`, `F2`, `FUNC-1`) in a finding. A
+   handbook violation in the changed code is a `Should fix`; a dev-rule violation keeps the severity the rule gives.
 4. **Plan operations.** Read the plan's docker, shell and smoke steps for anything destructive (`down -v`,
    prune, `rm -rf`, the default compose project or shared ports) and report it, even if the code is fine.
 5. **Same class, everywhere.** When you find one defect, look for its siblings (other fields, create and
    update, API and UI) and list them in the same finding.
-6. **API constants.** On a full-stack change, search the frontend for path literals that should be a constant
-   (`grep` the plan's constant names and the paths they hold), and check that no constant is still empty.
-   Either is a `Must fix`.
+6. **Contract and API constants.** On a full-stack change, open `plans/<folder>/contract.md` and check the code
+   against it: each endpoint's path, method, status codes and error shape, and the check order. Search the
+   frontend for path literals that should be a constant (`grep` the constant names and the paths they hold), and
+   check that every contract endpoint has a constant whose path matches the contract. A file that more than one
+   developer clone edited, or a developer edit under `plans/`, is also a `Must fix`. Any of these is a `Must fix`.
 7. **Cite the tree.** Right before you approve, run `python3 .tidi/scripts/tidi_local.py snapshot` and start
    the approval with `REVIEW_APPROVED | tree:<hash> | ...`. The ledger refuses an approval whose tree is not the
    tree on disk. If the developer changed anything since you looked, you review that change before approving;

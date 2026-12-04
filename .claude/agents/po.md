@@ -40,10 +40,11 @@ keeping its sections. Put a line `**Version:** v1` under the Status line. In the
   validation ("the form repeats the server's rules"). Make the server the authority, show its messages, and keep
   only trivial client checks; if both sides must validate, name one shared spec. Read the planning rules in
   `.claude/rules/dev-rules.md` (P1 to P3).
-- **API constants.** When the work has both a backend and a frontend, the contract section lists every
-  endpoint as a constant name in upper snake case (`GET_USER_DETAIL`, `CREATE_ORDER`), with the HTTP method and a
-  one-line purpose, and names the one file that holds them. No paths yet: the backend writes the values. The
-  frontend uses the names only. See the BA's rule in `.claude/agents/ba.md` step 3.
+- **Do not write the contract.** Routes, constant names, error shapes, status codes, check order and concurrent-edit
+  policy go in `contract.md`, which the BA writes while it reviews your `design.md` (see `.claude/agents/ba.md`
+  step 2a). Say what the user can do and what must happen; point to the contract by id (`see contract.md E-3`)
+  when a criterion needs an exact status code or message, and never repeat it. Do not write counts the code can
+  change ("five fields", "12 tests") into a requirement or criterion.
 - **Scaffold choices** (the generator, major versions, the files it adds) are named in the plan, so a default
   does not decide the stack. Operational and smoke steps are written non-destructive, with full commands.
 - **Assumptions,** each marked as yours, with the reason.
@@ -60,7 +61,7 @@ the same information.
 
 ## 4. Send each file as soon as it is written
 
-Do not hold the plan until every file is done. Write `design.md` first and send `PLAN_READY` for it at once,
+Do not hold the plan until every file is done. The BA writes `contract.md` itself; you do not send it. Write `design.md` first and send `PLAN_READY` for it at once,
 then write `plan.md`, then each phase file, sending `PLAN_READY` for each as you finish it. The BA reviews the
 part you sent while you write the next. Send one last `PLAN_READY` (part `final`) when every file exists. If a
 `CHANGES_REQUIRED` arrives while you are writing, finish the file you are on, fix the earlier part, and check

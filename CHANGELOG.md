@@ -1,5 +1,34 @@
 # Changelog
 
+## 2.5.0 (2026-12-05)
+
+From the HRMS demo run (`tidi-kit-feedback-hrms.md`), the items that held up when checked against the code.
+
+Changed
+- **Audit triage.** After audit round 1 the lead puts to the user any finding whose fix would change an approved
+  requirement or add an out-of-scope capability, before sending anything to a developer. Plain code defects go
+  straight to the developer.
+- **`design-level` finding kind.** Codex now reads `BLUEPRINT.md` for the project's scope and marks a finding
+  `design-level` when the fix would change an approved requirement or build something left out of scope. It never
+  blocks and is printed under "Needs your decision".
+- **The `audit` gate is `RUNNING` while Codex works** (it was never set until the end).
+- **`.env.example` is readable.** The deny rule `Read(**/.env.*)` is replaced by named secret files (`.env.local`,
+  `.env.*.local`, `.env.dev*`, `.env.prod*`, `.env.stag*`, `.env.test*`), and the agents' "never read `.env*`" now
+  excepts `.env.example`, `.env.sample` and `.env.template`. A project that already has the old rule keeps it until
+  its `.claude/settings.json` is edited by hand (the installer never removes a project's own entries).
+- **`tidi run-tests`** prints and records a `summary:` line with the runner's own counts, and shortens a long
+  command in the evidence.
+- **Developers never edit `plans/`**: a limit in all four developer agents (a stale plan is reported to `ba`).
+
+Added
+- `tidi snapshot --paths <folders>`: a `paths:<hash>` for one developer's files, for hand-offs while the other
+  developer is still working. Never accepted as the review's `tree:<hash>`.
+
+Not done (checked and left out)
+- Dropping idle notices (Claude Code sends them; the kit already asks teammates to stay quiet), end-to-end tests
+  at the phase gate (the one-e2e-phase rule is deliberate), a BA-owned contract file (conflicts with 2.4.0, where
+  `be-developer` owns the API constants), and the extra rules in the feedback (they go through the scribe).
+
 ## 2.4.0 (2026-12-04)
 
 From the HRMS demo run: the frontend waited for the whole backend scaffold because the plan said "Task 1.1 (the

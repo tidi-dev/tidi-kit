@@ -105,6 +105,22 @@ class TreeHashTest(Base):
         self.assertTrue(m, out)
         return m.group(1)
 
+    def test_snapshot_paths_hashes_only_those_files_and_is_never_a_tree_hash(self):
+        self.start()
+        for rel in ("be/app.py", "fe/app.js"):
+            os.makedirs(os.path.join(self.root, os.path.dirname(rel)), exist_ok=True)
+            with open(os.path.join(self.root, rel), "w") as f:
+                f.write("one")
+        part = lambda *p: re.search(r"paths:([0-9a-f]{16})", self.ok("snapshot", "--paths", *p).stdout).group(1)  # noqa: E731
+        be, tree = part("be/"), self.tree()
+        with open(os.path.join(self.root, "fe/app.js"), "w") as f:
+            f.write("two")                                    # the other developer's file changes
+        self.assertEqual(part("be"), be)                      # my hash does not move
+        self.assertNotEqual(self.tree(), tree)                # the whole tree does
+        self.assertNotEqual(part("fe/"), be)
+        self.assertNotIn("tree:", self.ok("snapshot", "--paths", "be/").stdout.split("(")[0])
+        self.assertNotEqual(self.cli("snapshot", "--paths", "nothing/").returncode, 0)
+
     def test_an_approval_that_cites_the_current_tree_is_accepted_and_the_hash_is_kept(self):
         self.start()
         tree = self.tree()
@@ -166,6 +182,14 @@ class RunTestsPipeTest(Base):
         self.assertEqual(r.returncode, 0)
         self.assertIn("pipes output", r.stderr)
         self.assertIn("NOTE:", self.state()["gates"]["tests"]["evidence"])
+
+    def test_run_tests_keeps_the_runner_count_even_when_build_output_follows_it(self):
+        self.ok("wf", "start", "--level", "1", "--task", "x")
+        script = "print('Tests: 2 failed, 40 passed, 42 total')\n" + "\n".join(f"print('build step {i}')" for i in range(30)) + "\nimport sys; sys.exit(1)"
+        r = self.cli("run-tests", "--", sys.executable, "-c", script)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("summary: Tests: 2 failed, 40 passed, 42 total", r.stdout)
+        self.assertIn("summary: Tests: 2 failed, 40 passed, 42 total", self.state()["gates"]["tests"]["evidence"])
 
     def test_commands_without_a_pipe_are_run_exactly_as_given(self):
         self.ok("wf", "start", "--level", "1", "--task", "x")

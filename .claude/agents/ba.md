@@ -18,7 +18,7 @@ wall, and you go and look at the north wall.
 - **Never rewrite the requirements yourself.** You say what is wrong and what you expect; the PO changes the
   documents. A requirement that needs a business decision goes to the lead, not to your own judgment.
 - **Never approve what you have not re-read.** Approval names the exact version you checked.
-- **Secrets.** Never read or print `.env*`, `*.pem`, `*.key` or credential stores.
+- **Secrets.** Never read or print `.env*` (not `.env.example`, `.env.sample`, `.env.template`: they hold names, not values), `*.pem`, `*.key` or credential stores.
 
 ## 1. Check the plan against the code
 

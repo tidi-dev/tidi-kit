@@ -165,17 +165,30 @@ requirement or an acceptance criterion changes, the user approves that change ag
    itself. It usually takes several minutes and stops by itself after nine (`limits.codex_timeout_sec`), so
    give the command a ten-minute timeout (600000 ms) and wait. Silence while it runs is normal.
    **How the audit works.** The first round is exhaustive: Codex lists every behaviour and security problem it
-   can verify and sorts each finding into a kind (`behaviour`, `security`, `test-depth`, `plan-wording`). Round
+   can verify and sorts each finding into a kind (`behaviour`, `security`, `test-depth`, `plan-wording`, `design-level`). Round
    2 is a follow-up: Codex gets the earlier blocking findings and the files that changed since, says for each
    one fixed or not, checks the changed files for regressions, and reports something new only if it is critical
    or high. Finding ids (`AUD-n`) are numbered by the script and never change. What blocks: a critical or high
    behaviour or security finding in any round, a medium one in round 1, a blocking finding still not fixed, and a
-   requirement that is not delivered or misread. Everything else (low findings, and every `test-depth` or
-   `plan-wording` finding whatever its severity) is **advisory**: printed and written to the report, never sent
-   as a must-fix, never failing the audit. The default is two rounds (`limits.audit_rounds`).
+   requirement that is not delivered or misread. Everything else (low findings, and every `test-depth`,
+   `plan-wording` or `design-level` finding whatever its severity) is **advisory**: printed and written to the
+   report, never sent as a must-fix, never failing the audit. A `design-level` finding means the fix would change
+   an approved requirement or add something the plan or `BLUEPRINT.md` leaves out of scope (for example
+   concurrent-edit protection in a demo); the script lists it under "Needs your decision". Codex reads
+   `BLUEPRINT.md` for the project's scope, and judges severity against it. The default is two rounds
+   (`limits.audit_rounds`). The script marks the `audit` gate RUNNING while Codex works.
 2. **PASSED** (or ACCEPTED, after the user accepted the open findings): go to step 4b.
-3. **FAILED:** the output lists each blocking finding under "Send to <role>" and the advisory ones below. Send
-   each group to that teammate with `SendMessage`, first line `AUDIT_FAILED | <ids> | audit round <n>`, and say
+3. **FAILED:** the output lists each blocking finding under "Send to <role>" and the advisory ones below.
+   **Triage first, after round 1.** Before sending anything, read the list once. If any blocking finding's fix
+   would change an approved requirement or acceptance criterion (the `user_plan` gate would go stale), or build a
+   capability the plan lists as out of scope, or if the output has a "Needs your decision" list, put those
+   findings to the user in one short table (`AUD-n`, what the fix changes, your suggestion) and let them choose
+   for each: fix it (a plan change, then the gates again), accept it (a blocking one: `tidi audit accept --findings
+   AUD-n --by user --reason "<their words>"`; a `design-level` one is already advisory, so only list it in the
+   final report as a known limit), or drop it. Send only the rest to developers. Findings that are plain code
+   defects inside the approved requirements need no triage: send them at once. This saves the rounds a
+   developer would spend on a finding that cannot be closed without the user.
+   Send each group to that teammate with `SendMessage`, first line `AUDIT_FAILED | <ids> | audit round <n>`, and say
    in the message: "each id is a class: fix every field, create and update, API and UI, then hand off with the
    evidence from the protocol":
    - `po`: requirements are wrong. Start a fresh `po` if it was stopped, pointing at the plan folder. The plan

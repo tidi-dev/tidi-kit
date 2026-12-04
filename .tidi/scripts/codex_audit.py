@@ -11,7 +11,7 @@ project, on the existing ChatGPT login, and turns its answer into the workflow's
   (ACCEPTED is not set here: the user sets it with `tidi audit accept`.)
 
 Rounds. The first audit is exhaustive and sorts every finding into a kind (behaviour, security, test-depth,
-plan-wording). Later rounds are follow-ups: Codex gets the previous blocking findings and the files that changed
+plan-wording, design-level). Later rounds are follow-ups: Codex gets the previous blocking findings and the files that changed
 since, says for each whether it is fixed, checks the changed files for regressions, and reports something new
 only if it is critical or high. Finding ids are numbered by this script and never change between rounds.
 
@@ -21,8 +21,12 @@ behaviour or security can block:
   - in the first audit, such a finding that is medium;
   - a previous blocking finding that Codex says is not fixed or regressed;
   - a requirement whose coverage status is gap (not delivered) or misread.
-Everything else (low findings, any test-depth or plan-wording finding whatever its severity, `tests-thin`
-coverage) is advisory: written down, sent to nobody as a must-fix, never fails the audit.
+Everything else (low findings, any test-depth, plan-wording or design-level finding whatever its severity,
+`tests-thin` coverage) is advisory: written down, sent to nobody as a must-fix, never fails the audit. A
+design-level finding (the fix would change an approved requirement or build something the plan leaves out of
+scope) is also printed under "Needs your decision", so the lead can put it to the user instead of a developer.
+
+While Codex runs, the audit gate is RUNNING (so a dashboard can show it working); the result replaces it.
 
 Usage: python3 .tidi/scripts/codex_audit.py [--base <git rev>] [--review-report <path>] [--dry-run]
 Exit codes: 0 passed, 1 failed, 2 blocked, 3 audit round limit reached.
@@ -114,6 +118,8 @@ WHAT TO READ
 - Requirements and plan: {plan} (design.md holds requirements R-n and acceptance criteria AC-n.m; plan.md and
   the phase files hold the tasks; reports/ holds earlier reviews)
 - Project rules: CLAUDE.md and AGENTS.md at the repository root, if present
+- Project scope: BLUEPRINT.md at the repository root, if present (what kind of project this is: demo, internal
+  tool or production, and what is out of scope). Judge severity against that scope.
 - The change: {change}{started}
 - Tests: read them, and judge whether each would fail if the change were reverted
 - Recorded test run: {tests.get('evidence', 'none recorded')}
@@ -127,9 +133,13 @@ WHAT TO READ
 - security: injection, missing authorization, secrets, data loss, destructive commands on shared resources
 - test-depth: the behaviour is right but a test is missing or could not fail
 - plan-wording: a plan or document says something wrong or unclear and no code is wrong
+- design-level: the code does what the approved requirements say, but fixing the problem would change an approved
+  requirement or acceptance criterion, or add a capability the plan or BLUEPRINT.md lists as out of scope (for
+  example concurrent-edit protection in a demo). The user decides these, so say in `problem` what the fix would change.
 SEVERITY: critical or high = breaks a requirement or loses data for ordinary use; medium = wrong for a realistic
-input; low = rare input or polish. Only `behaviour` and `security` findings can fail the audit; `test-depth` and
-`plan-wording` findings are advisory whatever their severity, so use those kinds honestly.
+input; low = rare input or polish. Only `behaviour` and `security` findings can fail the audit; `test-depth`,
+`plan-wording` and `design-level` findings are advisory whatever their severity, so use those kinds honestly.
+Do not use `design-level` for a defect the code can fix inside the approved requirements.
 COVERAGE `status`: ok; gap = the requirement, or a part of it, is NOT delivered; misread = delivered differently
 from what was asked; tests-thin = delivered correctly but its tests are weaker than they should be (this never
 blocks). A thin test is a test-depth finding, not a gap.
@@ -271,7 +281,7 @@ def is_followup(wf):
 
 
 def blocks(severity, kind, followup):
-    """Only behaviour and security findings can block; test-depth and plan-wording never do, whatever their severity."""
+    """Only behaviour and security findings can block; the other kinds never do, whatever their severity."""
     if kind not in T.BLOCKING_KINDS:
         return False
     return severity in ("critical", "high") or (not followup and severity == "medium")
@@ -387,6 +397,7 @@ def main(argv=None):
               "The user decides: accept them as known gaps (`tidi audit accept --all --by user --reason ...`) or allow "
               "one more round (`tidi round extend audit --by user --reason ...`).")
         return 3
+    rt.set_gate("audit", "RUNNING", by="codex", evidence=f"audit round {n} started", internal=True)
     reason = preflight(env)
     answer, log = None, ""
     if not reason:
@@ -437,7 +448,16 @@ def main(argv=None):
                   "API and UI, then hand off with command output.")
         for i in advisory:
             f = registry(wf)[i]
+            if f["kind"] in T.DECISION_KINDS:
+                continue                      # listed below, under "Needs your decision"
             print(f"  advisory (does not block) {f['id']} [{f['severity']}, {f['kind']}] {f['where']}: {f['problem']}")
+        decide_ids = [i for i in new_ids if registry(wf)[i]["kind"] in T.DECISION_KINDS]
+        if decide_ids:
+            print("\nNeeds your decision (design-level: the fix would change an approved requirement or an out-of-scope "
+                  "capability). Ask the user: fix it (plan change), accept it, or ask the BA what the plan says:")
+            for i in decide_ids:
+                f = registry(wf)[i]
+                print(f"  {f['id']} [{f['severity']}] {f['where']}: {f['problem']} -> {f['fix']}")
         for c in gaps:
             print(f"  requirement {c['status']}: {c['requirement']}")
         if status == "FAILED" and n >= limit:

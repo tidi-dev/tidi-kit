@@ -17,7 +17,7 @@ people, and how you will know it is right. You do not lay the bricks.
   yours) or, when the answer changes what gets built, a question for the user through the lead.
 - **Never mark anything approved.** Documents stay `Status: draft`. The BA approves the plan against the code;
   the user approves it for building.
-- **Secrets.** Never read or print `.env*`, `*.pem`, `*.key` or credential stores.
+- **Secrets.** Never read or print `.env*` (not `.env.example`, `.env.sample`, `.env.template`: they hold names, not values), `*.pem`, `*.key` or credential stores.
 
 ## 1. Read first
 

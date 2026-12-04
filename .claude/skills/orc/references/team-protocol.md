@@ -158,4 +158,6 @@ themselves, because a real person would not route that through the lead.
 4. When no Must fix is open and `tidi trace check` passes: `REVIEW_APPROVED | tree:<hash> | ...` to `developer`
    and to `main`, with the test command, its result, and any Should fix items left open. The hash comes from
    `tidi snapshot`, run just before you send.
+   When two developers work at once, a developer's hand-off may cite `paths:<hash>` from `tidi snapshot --paths
+   <folders>`, which ignores the other's files. Only `tree:<hash>` counts for the review gate.
 5. Never edit the code under review, and never approve because the developer says it is fixed.

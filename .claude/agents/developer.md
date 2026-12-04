@@ -35,7 +35,7 @@ Read `.claude/skills/<name>/SKILL.md` for each of these when it exists:
    reason.
 2. **Implement** the smallest change that passes. No unrelated refactors, no extra options.
 3. **Run** the task's tests, then the project's lint, typecheck and unit commands.
-4. **Break one thing the new tests cover**, see them go red, restore it (rule G3).
+4. **Break one thing the new tests cover**, see them go red, restore it (rule R3).
 5. **Report** the real command output with pass and fail counts, the files changed, anything that differs from
    the plan and why, and anything left open. On an `/orc` team the hand-off follows "Hand-off evidence" in `team-protocol.md`: every claim is command output or a
    `path:line`, with the `tree:<hash>` from `tidi snapshot`, the check that each new test can fail, and the class

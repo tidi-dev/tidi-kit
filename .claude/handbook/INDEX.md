@@ -1,7 +1,7 @@
 # Coding handbook
 
-General coding standards that hold in any language and framework. The handbook grows a little after each
-workflow: the scribe proposes entries, you approve them per heading (see `docs/handbook.md`). It is not loaded
+General coding standards that hold in any language and framework. The handbook grows a little at a time,
+from published standards and from what you ask for (see `docs/handbook.md`). It is not loaded
 automatically. Read this index, then open only the topic files that match your task.
 
 | Topic file | Read it when you | Id prefix |

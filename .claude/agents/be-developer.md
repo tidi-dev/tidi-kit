@@ -99,8 +99,8 @@ The laptop stays clean. Backend dependencies, builds, runs, migrations, tests an
 2. Smallest change that passes. No unrelated refactor, no extra options.
 3. Run the task's tests, then the project's lint, typecheck and unit commands, all in Docker.
 4. Review your own diff (`git diff`) for stray edits, debug code and secrets.
-5. Break one thing the new tests cover, see them go red, restore it (rule G3). When fixing a finding, sweep
-   its whole class (rule G7).
+5. Break one thing the new tests cover, see them go red, restore it (rule R3). When fixing a finding, sweep
+   its whole class (rule R7).
 6. Report: files changed, commands with real pass/fail counts, Docker build and start result, contract
    changes, deviations from the plan, risks and anything left open. On an `/orc` team the hand-off follows "Hand-off evidence" in `team-protocol.md`: every claim is command output or a
    `path:line`, with the `tree:<hash>` from `tidi snapshot` (while the other developer is still working, cite `paths:<hash>` from `tidi snapshot --paths <your folders>` instead, and the reviewer takes the whole tree later), the check that each new test can fail, and the class

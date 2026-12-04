@@ -99,8 +99,8 @@ manager and lockfile, and only those the plan names or the lockfile already hold
 2. Smallest change that passes. No unrelated refactor, no extra options.
 3. Run lint, typecheck, tests and build as the project defines them.
 4. Review your own diff for stray edits, debug code and secrets.
-5. Break one thing the new tests cover, see them go red, restore it (rule G3). When fixing a finding, sweep
-   its whole class (rule G7).
+5. Break one thing the new tests cover, see them go red, restore it (rule R3). When fixing a finding, sweep
+   its whole class (rule R7).
 6. Report: files changed, commands with real pass/fail counts, state and rendering decisions that matter,
    contract assumptions, what you did **not** verify, deviations from the plan, anything open. On an `/orc`
    team the hand-off follows "Hand-off evidence" in `team-protocol.md`: every claim is command output or a

@@ -39,7 +39,7 @@ keeping its sections. Put a line `**Version:** v1` under the Status line. In the
 - **One owner for each rule.** Do not write a requirement that makes two layers re-implement the same
   validation ("the form repeats the server's rules"). Make the server the authority, show its messages, and keep
   only trivial client checks; if both sides must validate, name one shared spec. Read the planning rules in
-  `.claude/rules/dev-rules.md` (P1 to P3).
+  `.claude/rules/dev-rules.md` (R11 to R14).
 - **Do not write the contract.** Routes, constant names, error shapes, status codes, check order and concurrent-edit
   policy go in `contract.md`, which the BA writes while it reviews your `design.md` (see `.claude/agents/ba.md`
   step 2a). Say what the user can do and what must happen; point to the contract by id (`see contract.md E-3`)

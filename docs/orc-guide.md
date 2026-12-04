@@ -306,11 +306,16 @@ high. Finding ids (`AUD-1`, `AUD-2`, ...) never change between rounds, so you ca
 | Blocks the audit | Never blocks (advisory: written down, not sent as a must-fix) |
 |---|---|
 | a critical or high `behaviour` or `security` finding, in any round | a low finding |
-| a medium `behaviour` or `security` finding, in round 1 | any `test-depth` or `plan-wording` finding, whatever its severity (a test that could be stronger, a plan sentence that is unclear) |
+| a medium `behaviour` or `security` finding, in round 1 | any `test-depth`, `plan-wording` or `design-level` finding, whatever its severity (a test that could be stronger, a plan sentence that is unclear, a fix that would change an approved requirement) |
 | an earlier blocking finding that is not fixed | new medium findings in a follow-up round |
 | a requirement not delivered (`gap`) or delivered differently (`misread`) | a requirement delivered correctly with thin tests (`tests-thin`) |
 
-Codex's own PASS or FAIL is recorded but does not decide; the script applies this table. When the limit is
+Codex's own PASS or FAIL is recorded but does not decide; the script applies this table. Codex reads
+`BLUEPRINT.md` for the project's scope (demo, internal tool, production; what is out of scope) and marks a
+finding `design-level` when the fix would change an approved requirement or build something the plan leaves out.
+Those are listed under "Needs your decision", and after round 1 the lead puts them (and any blocking finding whose
+fix would change an approved requirement) to you before sending anything to a developer. While Codex works the
+`audit` gate shows `RUNNING`. When the limit is
 reached with findings still open, the lead stops and asks you. Two commands exist for your answer, and neither
 works without `--by user` and your reason (they are written in the ledger and in the final report):
 
@@ -325,6 +330,11 @@ that, the gate goes `STALE` like any other approval. Do not edit `.tidi/config.j
 
 ### Other checks added after the Game Cards demo
 
+- **Partial hash.** `tidi snapshot --paths be/ docker-compose.backend.yml` prints `paths:<hash>` for those files only.
+  A developer who hands off while the other developer is still working cites it, so the other's half-finished files
+  do not change the hash. It is never accepted as the review's tree hash.
+- **Test counts.** `tidi run-tests` also prints and records a `summary:` line (the runner's `42 passed`, `Tests: 2 failed`
+  lines, found anywhere in the output), because a Docker run ends with build output that hides the count.
 - **Tree hash.** `tidi snapshot` prints `tree:<hash>` of the project's code. Hand-offs and review approvals cite it;
   an approval for a tree that is no longer on disk is refused. Set `"gates": {"require_tree_hash": true}` in
   `.tidi/config.json` to make citing it mandatory (default: warn).

@@ -192,6 +192,24 @@ class CodexAuditTest(Base):
         self.assertNotIn("Send to ba", r.stdout)                  # a plan-wording note is not a must-fix
         self.assertIn("fix the CLASS", r.stdout)
 
+    def test_design_level_never_blocks_and_is_listed_for_the_user_to_decide(self):
+        r = self.run_audit(findings=[self.finding("high", "design-level", "po"), self.finding("high", "behaviour")])
+        self.assertEqual(r.returncode, 1, r.stdout)
+        st = {i: f["state"] for i, f in self.registry().items()}
+        self.assertEqual(st, {"AUD-1": "advisory", "AUD-2": "open"})
+        self.assertIn("Needs your decision", r.stdout)
+        self.assertIn("AUD-1 [high]", r.stdout)
+        self.assertNotIn("Send to po", r.stdout)
+        self.assertNotIn("advisory (does not block) AUD-1", r.stdout)        # listed once, under the decision heading
+
+    def test_audit_gate_is_running_while_codex_works_and_prompt_names_the_scope_file(self):
+        r = self.run_audit(findings=[])
+        self.assertEqual(r.returncode, 0, r.stdout)
+        gate_events = [e for e in events(self.root) if e.get("type") == "gate" and e.get("gate") == "audit"]
+        self.assertEqual([e["status"] for e in gate_events], ["RUNNING", "PASSED"])
+        self.assertIn("BLUEPRINT.md", self.last_prompt())
+        self.assertIn("design-level", self.last_prompt())
+
     def test_test_depth_and_plan_wording_never_block_whatever_their_severity(self):
         r = self.run_audit(findings=[self.finding("high", "test-depth"), self.finding("critical", "plan-wording", "ba")])
         self.assertEqual(r.returncode, 0, r.stdout)
@@ -348,7 +366,7 @@ class CodexAuditTest(Base):
                     walk(v, f"{path}[{i}]")
         walk(codex_audit.SCHEMA)
         self.assertEqual(codex_audit.SCHEMA["properties"]["findings"]["items"]["properties"]["kind"]["enum"],
-                         ["behaviour", "security", "test-depth", "plan-wording"])
+                         ["behaviour", "security", "test-depth", "plan-wording", "design-level"])
 
 
 if __name__ == "__main__":

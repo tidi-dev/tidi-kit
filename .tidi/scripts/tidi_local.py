@@ -41,8 +41,9 @@ SNAPSHOT_MAX_BYTES, SNAPSHOT_MAX_FILES = 2_000_000, 20000
 SECRET_FILE_RE = re.compile(r"(^|/)(\.env(\..*)?|\.dev\.vars|\.npmrc|\.netrc|credentials(\.json)?|id_(rsa|ed25519|ecdsa)[^/]*"
                             r"|[^/]*\.(pem|key|p12|pfx))$", re.I)
 # Audit findings: only these kinds can fail an audit. The rest are written down but never block.
-AUDIT_KINDS = ("behaviour", "security", "test-depth", "plan-wording")
-BLOCKING_KINDS = ("behaviour", "security")     # test-depth and plan-wording are always advisory
+AUDIT_KINDS = ("behaviour", "security", "test-depth", "plan-wording", "design-level")
+BLOCKING_KINDS = ("behaviour", "security")     # test-depth, plan-wording and design-level are never blocking
+DECISION_KINDS = ("design-level",)             # listed for the user to decide (fix, accept or ask), not sent to a developer
 # Gates that need an observed message from an independent role (never the author of the work).
 GATE_WITNESS = {"plan": ("ba", "PLAN_APPROVED", ("po",), ("PLAN_READY",)),
                 "review": ("reviewer", "REVIEW_APPROVED", ("developer", "be-developer", "fe-developer"),
@@ -589,7 +590,9 @@ def main(argv=None):
     p.add_argument("action", choices=["show", "accept"]); p.add_argument("--findings", default="")
     p.add_argument("--all", action="store_true", help="accept every open blocking finding")
     p.add_argument("--by", default=""); p.add_argument("--reason", default="")
-    sub.add_parser("snapshot", help="print `tree:<hash>` of the project's code; hand-offs and approvals cite it")
+    p = sub.add_parser("snapshot", help="print `tree:<hash>` of the project's code; hand-offs and approvals cite it")
+    p.add_argument("--paths", nargs="+", default=[], help="hash only the code under these folders or files "
+                   "(prints `paths:<hash>`, a partial hash that is never a tree hash)")
     p = sub.add_parser("baseline", help="commit the project as it is, so diffs and worktrees have a starting point")
     p.add_argument("--yes", action="store_true", help="really commit (the user said yes)")
     p.add_argument("--init", action="store_true", help="also run `git init` when this folder is not a repository")
@@ -629,7 +632,7 @@ def main(argv=None):
         elif a.cmd == "audit":
             return cmd_audit(rt, a, session)
         elif a.cmd == "snapshot":
-            return cmd_snapshot(rt, session)
+            return cmd_snapshot(rt, session, a.paths)
         elif a.cmd == "baseline":
             return cmd_baseline(rt, a.yes, a.init, session)
         elif a.cmd == "trace":
@@ -768,14 +771,35 @@ def cmd_run_tests(rt, command):
     except OSError as e:
         code, output = 127, str(e)
     tail = "\n".join(output.strip().splitlines()[-15:])
-    evidence = f"$ {' '.join(command)} -> exit {code} in {now() - started:.1f}s | " + tail.replace("\n", " / ")
+    summary = _test_summary(output)
+    shown = " ".join(command)
+    shown = shown if len(shown) <= 120 else shown[:117] + "..."          # a long command must not push the count out
+    evidence = (f"$ {shown} -> exit {code} in {now() - started:.1f}s | "
+                + (f"summary: {summary} | " if summary else "") + tail.replace("\n", " / "))
     if warning:
         evidence += f" | NOTE: {warning}"
         print(f"tidi: {warning}", file=sys.stderr)
     rt.set_gate("tests", "PASSED" if code == 0 else "FAILED", by="tidi", evidence=evidence, internal=True)
     print(tail)
+    if summary:
+        print(f"summary: {summary}")
     print(f"tests gate: {'PASSED' if code == 0 else 'FAILED'} (exit {code})")
     return 0 if code == 0 else 1
+
+
+TEST_SUMMARY_RE = re.compile(r"\d+\s+(passed|failed|passing|failing|skipped|errors?|tests?)\b|\b(tests?|test suites?):\s+\d"
+                             r"|\bRan \d+ tests?\b|^OK\b|^FAILED\b|test result:", re.I)
+
+
+def _test_summary(output):
+    """The runner's own count line(s) (`12 passed`, `Tests: 3 failed`, `Ran 9 tests`), found anywhere in the output.
+    A Docker run ends with build noise, so the last 15 lines alone often hide the count."""
+    found = []
+    for line in output.splitlines():
+        line = re.sub(r"\x1b\[[0-9;]*m", "", line).strip()
+        if line and TEST_SUMMARY_RE.search(line) and line not in found:
+            found.append(line)
+    return " ; ".join(l[:120] for l in found[-3:])
 
 
 def _pipe_guard(command):
@@ -867,8 +891,21 @@ def cmd_audit(rt, a, session):
     return 0
 
 
-def cmd_snapshot(rt, session):
+def cmd_snapshot(rt, session, paths=()):
     wf = rt.active(any_status=True) or {}
+    if paths:
+        # A hand-off from one developer while another is still working cites only its own files. This hash is
+        # `paths:`, not `tree:`, so a review gate never takes it for the whole tree.
+        prefixes = [p.strip("/") for p in paths if p.strip("/")]
+        mine = [f for f in rt.bound_files(wf)["code"]
+                if any(f == p or f.startswith(p + "/") for p in prefixes)]
+        if not mine:
+            raise TidiError(f"snapshot --paths: no code file of this project lies under {', '.join(paths)}")
+        digest = rt._hash_files(mine)
+        rt.append_event({"type": "snapshot", "paths": prefixes, "hash": digest, "files": len(mine)}, session)
+        print(f"paths:{digest}  ({len(mine)} code files under {', '.join(prefixes)})")
+        print("This covers only those paths. The reviewer still approves the whole `tree:<hash>` once every developer is done.")
+        return 0
     h = rt.hashes(wf)
     files = len(rt.bound_files(wf)["code"])
     rt.append_event({"type": "snapshot", "tree": h["code"], "files": files}, session)

@@ -166,8 +166,9 @@ Permission prompts may be pre-approved; this rule is the guard. Report the exact
 
 ## Never
 
-- **Secrets:** never read, print or log `.env*`, `.dev.vars`, API tokens, JWTs or cookies. Refer to them by
+- **Secrets:** never read, print or log `.env*` (not `.env.example`, `.env.sample`, `.env.template`: they hold names, not values), `.dev.vars`, API tokens, JWTs or cookies. Refer to them by
   variable name only.
+- **Plan files:** never edit anything under `plans/` (task checkboxes, status lines, file lists, versions). If the plan is wrong, say so to `ba` on an /orc team, or to the main session; an edit by anyone else makes approvals stale.
 - **Git:** never commit, push or rewrite git history. The main session commits.
 - **Dependencies:** never add one outside the Allowed list without asking.
 - **Tests:** never skip, delete, `.skip`/`.only` or weaken a failing test, and never mock around it to go

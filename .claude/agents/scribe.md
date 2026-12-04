@@ -25,7 +25,7 @@ Then write one file, `plans/<folder>/reports/rules-proposal.md`, and change noth
   to that rule. Do not write a second rule for it.
 - **New rule** only for a class of mistake: a defect that was found in more than one place, or that came back
   in a later round, or that a reviewer or auditor says the code base would repeat. One finding in one place is
-  not a rule. Give it an id (next free `G`, `B`, `F` or `P` number), one sentence, `*Why:*` with the finding id,
+  not a rule. Give it an id (next free `G`, `C`, `B`, `F` or `P` number), one sentence, `*Why:*` with the finding id,
   and `*Check:*` how a reviewer verifies it. Status `candidate`.
 - **Promotion.** `candidate` becomes `active` only when it was seen in two workflows or rounds, or the user says so.
 - **Retire.** If a rule produced no finding and a reviewer says it is noise, propose removing it, with the reason.

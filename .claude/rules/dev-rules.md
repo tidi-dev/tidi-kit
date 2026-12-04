@@ -30,6 +30,23 @@ Only the scribe agent changes this file, and only after the user approves its pr
 - **G9 `candidate`** Write full commands in plans and docs; do not keep a command in a shell variable (zsh splits
   it differently). Run every documented command or mark it unverified. *Why:* a smoke test broke on `$SMOKE`.
 
+## Code style (every developer, any language)
+
+Language- and framework-neutral. Drawn from public style guides and refactoring catalogues (Google, Microsoft, MDN, Fowler, refactoring.guru).
+
+- **C1 `candidate`** A function name starts with a verb: `getUser`, `sendEmail`. A yes/no function starts with `is` or `can`: `isExpired`, `canEdit`.
+- **C2 `candidate`** A variable name is a noun with no type prefix or article: `user`, `orderTotal`, not `sName`, `myCar`.
+- **C3 `candidate`** A boolean name starts with `is` or `can`: `isVerifiedProfile`, `canEdit`. Not `has`, `should` or a bare noun; `hasAccess` becomes `isAccessible` (or `canUserAccess` when the subject is a person).
+- **C4 `candidate`** A function takes at most 2 parameters; more become one object (options object or DTO) with named fields.
+- **C5 `candidate`** A function does one thing and fits on one screen; if its name needs "and", split it.
+- **C6 `candidate`** Check the bad cases first and return early; do not wrap the main path in nested `if`.
+- **C7 `candidate`** No `if/else` or `switch` chain of 3 or more branches that maps a value to an action (for example 5 statuses): use an object whose keys are the values and whose values are the functions. Two branches are fine.
+- **C8 `candidate`** Do not copy logic; extract it once and call it.
+- **C9 `candidate`** A magic number or string gets a named constant.
+- **C10 `candidate`** Never swallow an error: handle it, log it, or pass it up. No empty `catch`.
+- **C11 `candidate`** A comment says why, not what; if it only repeats the code, delete it or rename instead.
+- **C12 `candidate`** Delete dead and commented-out code; version control keeps it.
+
 ## Planning (PO and BA)
 
 - **P1 `candidate`** Avoid requirements that make two layers re-implement the same validation. Prefer the server as

@@ -115,7 +115,7 @@ def read(*parts):
 
 class DevRulesAndScribeTest(unittest.TestCase):
     def test_rule_files_exist_are_short_and_every_rule_has_an_id_and_status(self):
-        for name, prefix in (("dev-rules.md", "GP"), ("dev-rules-be.md", "B"), ("dev-rules-fe.md", "F")):
+        for name, prefix in (("dev-rules.md", "GPC"), ("dev-rules-be.md", "B"), ("dev-rules-fe.md", "F")):
             text = read(".claude", "rules", name)
             self.assertLessEqual(len(text.splitlines()), 60, f"{name} is read at every spawn; keep it short")
             ids = re.findall(r"^- \*\*([A-Z]\d+) `(candidate|active)`\*\*", text, re.M)

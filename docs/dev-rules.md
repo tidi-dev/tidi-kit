@@ -8,7 +8,7 @@ Rules written down once, and read before the work starts, are the cheapest way t
 
 | File | Read by | Holds |
 |---|---|---|
-| `.claude/rules/dev-rules.md` | every developer, the reviewer, the PO and BA | general rules `G1`-`G9` and planning rules `P1`-`P3` |
+| `.claude/rules/dev-rules.md` | every developer, the reviewer, the PO and BA | general rules `G1`-`G9`, code-style rules `C1`-`C12` and planning rules `P1`-`P3` |
 | `.claude/rules/dev-rules-be.md` | `be-developer`, `developer` on server work, the reviewer | backend rules `B1`-`B4` |
 | `.claude/rules/dev-rules-fe.md` | `fe-developer`, `nextjs-fe-developer`, `developer` on browser work, the reviewer | frontend rules `F1`-`F6` |
 

@@ -25,7 +25,10 @@ Backend source, APIs, business logic, data access, schemas and migrations, backe
 config, server-side integrations. You do not write UI. In a framework that mixes both in one app (Next.js, Nuxt,
 SvelteKit), ownership follows the responsibility, not the folder: a route handler is yours, a component is not.
 Files both sides depend on (API contract, shared types, shared compose file) have one owner named in the
-task. If none is named, ask `ba` before touching them.
+task. If none is named, ask `ba` before touching them. You also own the API constants file: one constant per
+endpoint in upper snake case (`GET_USER_DETAIL`), names fixed by the plan. Create it first with every name and
+an empty value, then write each value in the task that adds the route and announce it to the frontend. Never
+rename a constant without the plan changing.
 
 ## Engineering rules
 

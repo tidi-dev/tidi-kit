@@ -41,7 +41,7 @@ directly. Nobody shouts across to the restaurant next door.
 
 | Type | From → to | Means |
 |---|---|---|
-| `PLAN_READY` | po → ba | requirements and plan are written; path and version inside |
+| `PLAN_READY` | po → ba | one plan file is written (or, as `part: final`, all of them); path and version inside |
 | `CHANGES_REQUIRED` | ba → po, reviewer → developer | numbered findings that must be fixed |
 | `PLAN_APPROVED` | ba → po and main | this exact plan version matches the code and is buildable |
 | `TASK_ASSIGNED` | ba → developer | task ids, files owned, tests required, plan version |
@@ -77,24 +77,32 @@ lead runs it and sends each finding to the role that owns it.
 
 ## Product Owner (`po`)
 
-1. Write the requirements and the plan in the plan folder your spawn prompt names. Send `PLAN_READY` to `ba`
-   with the folder path and the version (`v1`).
-2. On `CHANGES_REQUIRED` from `ba`: fix the documents, raise the version, and reply to `ba` with `PLAN_READY`,
-   answering each finding id (fixed, and where; or not fixed, and why). If a finding needs a business decision,
+1. Write the requirements and the plan in the plan folder your spawn prompt names, **one file at a time**:
+   `design.md`, then `plan.md`, then each phase file. When a file is written, send `PLAN_READY` to `ba` at
+   once, first line `PLAN_READY | part: design.md | plan v1 | round 1`, and carry on with the next file; do not
+   end your turn to wait. When every file exists, send `PLAN_READY | part: final | plan v1 | round 1` listing
+   the files. This is the one exception to "after you send, end your turn".
+2. On `CHANGES_REQUIRED` from `ba` (it may arrive while you are writing a later file): finish the file you are
+   on, fix the documents, raise the version, and reply to `ba` with `PLAN_READY` for the part you changed,
+   answering each finding id (fixed, and where; or not fixed, and why). Check the files after it for the same
+   problem. If a finding needs a business decision,
    send `CLARIFICATION_REQUIRED` to `main` and tell `ba` you are waiting.
 3. You are done when `ba` sends `PLAN_APPROVED`. Do not edit the documents after that unless the lead reopens
    the plan.
 
 ## Business Analyst (`ba`)
 
-1. On `PLAN_READY` from `po`: check the requirements and plan against the real code. Send `CHANGES_REQUIRED`
-   to `po` with findings `BA-1`, `BA-2`, …, each with the `path:line` that proves it and the correction you
-   expect. If nothing is wrong, go to step 3.
+1. On `PLAN_READY` for a part from `po`: check that file against the real code (and, for a phase file,
+   against `design.md`) now, while the PO writes the next one. Send `CHANGES_REQUIRED` to `po` with findings
+   `BA-1`, `BA-2`, …, each with the `path:line` that proves it and the correction you expect. A part with no
+   findings gets no message. Keep the report in `reports/ba-review.md` by part.
 2. On the next `PLAN_READY`: check that each finding is really fixed in the files, and look for new problems
    the fix created.
-3. When the plan is correct: send `PLAN_APPROVED` to `po` and to `main`, naming the version. In the message to
-   `main`, add the task list: task id, files each task owns, what it depends on, the test that proves it, and
-   which tasks may run at the same time (only tasks that share no file).
+3. On `PLAN_READY | part: final`, and only when no finding is open: read the whole folder once for
+   traceability, the dependencies between files, and the API constants. Then send `PLAN_APPROVED` to `po` and to
+   `main`, naming the version. In the message to `main`, add the task list: task id, files each task owns, what it depends on, the test that proves it, and
+   which tasks may run at the same time (only tasks that share no file). Apply the splits in
+   `.claude/agents/ba.md` step 3: a backend track and a frontend track that start together.
 4. Later, a developer may send `CLARIFICATION_REQUIRED`. Answer from the approved plan and the code with
    `CLARIFICATION_RESPONSE`. If the answer would change a requirement, do not decide it: send it to `main`.
 5. When the lead says developers are ready, send each one `TASK_ASSIGNED`.
@@ -118,6 +126,13 @@ themselves, because a real person would not route that through the lead.
 1. **Contract first.** The plan or the BA's task list names the contract's owner (normally `be-developer`) and
    the file that holds it (OpenAPI, GraphQL schema, shared types, or the section of `design.md`). The owner
    writes or confirms it before the consumer builds against it. No contract technology is added for this.
+   **API constants are always part of it.** One constant per endpoint, upper snake case (`GET_USER_DETAIL`,
+   `CREATE_ORDER`), in the one file the plan names. The names and methods come from the plan. `be-developer`
+   first creates the file with every name and an empty value, then writes each value in the task that adds the
+   route and announces it (`CLARIFICATION_RESPONSE | CT-n | CHANGED`). `fe-developer` uses the names only: no
+   path literal in its code or tests, mocks keyed by the name. An empty value means "not built yet", so the
+   frontend does not guess. It does not wait for the values to build layout, components and state. Neither of
+   them waits for the other's Docker files.
 2. **Questions** about the contract go straight to the other developer as `CLARIFICATION_REQUIRED`, ids
    `CT-1`, `CT-2`, …; the answer is a `CLARIFICATION_RESPONSE` that names the file and line where the contract
    now says it. Both sides then work from that file, not from the message.

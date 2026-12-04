@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.4.0 (2026-12-04)
+
+From the HRMS demo run: the frontend waited for the whole backend scaffold because the plan said "Task 1.1 (the
+compose files only)", and the BA started only after the PO had written every file.
+
+Changed
+- **Backend and frontend run side by side.** The BA splits a partial dependency into its own small task, gives
+  each side its own Docker files, and lists a backend track and a frontend track that start together. The lead
+  starts both developers together instead of the second one when the first finishes.
+- **API constants are mandatory** in a full-stack plan: one upper-snake-case constant per endpoint
+  (`GET_USER_DETAIL`). The PO names them, `be-developer` creates the file with empty values and fills each value
+  when it adds the route, `fe-developer` uses the names only. The reviewer checks for path literals and empty values.
+- **The BA reviews while the PO writes.** The PO sends `PLAN_READY` for each file as it is written
+  (`part: design.md`, `part: phase-1`, …, `part: final`). The BA reviews each part at once and approves after the
+  final one, with a whole-folder check for traceability.
+
 ## 2.3.0 (2026-12-03)
 
 From the Game Cards demo run (`tidi-kit-feedback.md`): the audit never converged (findings per round 10, 6, 3,

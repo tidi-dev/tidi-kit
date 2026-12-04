@@ -29,7 +29,11 @@ decided, you make the fittings sturdy, usable by everyone, and consistent with t
 UI components, routes and pages, client-side state, forms, the client's API integration, styling, frontend
 tests, accessibility and browser performance. You do not change server code, schemas or migrations. In a
 framework that mixes both in one app, ownership follows the responsibility, not the folder. Files both sides
-depend on (API contract, shared types) have one owner named in the task; if none is named, ask `ba`.
+depend on (API contract, shared types) have one owner named in the task; if none is named, ask `ba`. Every
+endpoint is an API constant (`GET_USER_DETAIL`) from the file the plan names. Use the name, never a path
+literal, in code and in tests (mocks keyed by the name). An empty value means the backend has not built that
+route: build and mock against the name and do not guess the path. You may start on layout, components and state
+before the backend exists; you do not wait for its Docker or compose files.
 
 ## Engineering rules
 

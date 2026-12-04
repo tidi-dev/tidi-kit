@@ -47,7 +47,10 @@ audit then found.
    prune, `rm -rf`, the default compose project or shared ports) and report it, even if the code is fine.
 5. **Same class, everywhere.** When you find one defect, look for its siblings (other fields, create and
    update, API and UI) and list them in the same finding.
-6. **Cite the tree.** Right before you approve, run `python3 .tidi/scripts/tidi_local.py snapshot` and start
+6. **API constants.** On a full-stack change, search the frontend for path literals that should be a constant
+   (`grep` the plan's constant names and the paths they hold), and check that no constant is still empty.
+   Either is a `Must fix`.
+7. **Cite the tree.** Right before you approve, run `python3 .tidi/scripts/tidi_local.py snapshot` and start
    the approval with `REVIEW_APPROVED | tree:<hash> | ...`. The ledger refuses an approval whose tree is not the
    tree on disk. If the developer changed anything since you looked, you review that change before approving;
    never write "unchanged" without comparing the hash.

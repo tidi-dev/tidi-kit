@@ -46,6 +46,7 @@ independently testable deliverable.
 Always look for work that can run in parallel to save time. Order phases and tasks by real dependencies, not by layer. Example: the frontend builds its UI against the agreed API contract (types plus mocked responses) while the backend builds that API. The frontend does not wait for the backend to finish.
 
 - Fix the shared contract first: types, API shapes, schemas, route names. Put it in its own small task, or in the `Produces` block of the earliest task. Every parallel track then consumes the same contract.
+- With a backend and a frontend, the shared contract always includes the API constants: one upper-snake-case name per endpoint (`GET_USER_DETAIL`), the file that holds them, the method and purpose. The frontend uses the names, the backend fills in the values. Docker files belong to the side that uses them, so neither side waits for the other's compose file.
 - Give each phase and each task a `Depends on` line: the tasks it really needs, or `none`. Tasks whose dependencies are met can run at the same time, each with its own implementer agent.
 - Tracks that run in parallel must not edit the same files. If two tracks would touch one file, give that file to one track or make the tracks run in sequence.
 - Add an integration task where the tracks meet (swap mocks for the real API). It depends on every track it joins.

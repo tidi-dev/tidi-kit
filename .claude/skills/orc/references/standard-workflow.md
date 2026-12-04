@@ -73,8 +73,11 @@ The aim is the fewest workers that keep the work correct.
 | both | both, with the contract owner named in the task list | "product APIs and UI" |
 | neither, or tiny | `developer`, or the lead for level 0 | scripts, CI, config, a docs typo |
 
-- Never start both specialists for a task that touches one side. Start the second only when its first task is
-  ready (for a full-stack feature, when the contract exists).
+- Never start both specialists for a task that touches one side. For a full-stack feature start both
+  together, as soon as the BA's task list names a backend track and a frontend track with no shared file: the
+  frontend builds layout and components while the backend builds schema and API, and they meet at the API
+  constants file (see `ba.md` step 3). The frontend does not wait for the backend's compose files or scaffold.
+  Start the second specialist later only when the BA's list gives a stated reason.
 - In a framework that mixes both sides in one app (Next.js, Nuxt, SvelteKit), split by responsibility: route
   handlers and data access go to `be-developer`, components go to `fe-developer`. If a task cannot be split
   cleanly, give it to one developer and say so.
@@ -91,9 +94,11 @@ The aim is the fewest workers that keep the work correct.
 ## Step 1: requirements and plan (PO and BA talk directly)
 
 1. `tidi wf set --phase plan`. Start `po` and `ba` in one message. Tell `ba` to wait for `PLAN_READY`.
-2. Wait. The PO writes `design.md` (requirements `R-n`, acceptance criteria `AC-n.m`) and the plan, then sends
-   `PLAN_READY` to `ba`. The BA checks it against the code and answers the PO directly with
-   `CHANGES_REQUIRED` or approves. You do not read the plan for them and you do not carry messages.
+2. Wait. The PO writes `design.md` (requirements `R-n`, acceptance criteria `AC-n.m`) and the plan **one file
+   at a time**, sending `PLAN_READY` to `ba` as each file is done. The BA reviews each part while the PO writes
+   the next (design while the PO writes the plan, phase 1 while it writes phase 2), answers the PO directly
+   with `CHANGES_REQUIRED`, and approves after the PO's final `PLAN_READY`. You do not read the plan for them
+   and you do not carry messages.
 3. If a teammate sends you `CLARIFICATION_REQUIRED`, ask the user the questions as they are. Send the user's
    answer back with `SendMessage` as `CLARIFICATION_RESPONSE`, adding no decision of your own.
 4. Each time the BA sends the PO another `CHANGES_REQUIRED` (you see it in `tidi messages`), count it:
@@ -122,10 +127,12 @@ requirement or an acceptance criterion changes, the user approves that change ag
    and then every hand-off goes through you, which the protocol forbids. Role line for a developer: "Wait for
    TASK_ASSIGNED from ba." Then message `ba`: developers are ready, send the assignments.
    (Start the reviewer together with at most one developer in the same message: the hook counts a worker that is
-   still starting, and the default limit is two active workers.)
+   still starting, and the default limit is two active workers. Start the second developer in the next message,
+   once the reviewer is idle again.)
 2. Default: one developer, tasks in dependency order. Run two developers at once only when the BA's task
    list says the tasks share no file and neither depends on the other; see "Parallel developers" first.
-   A back-end and a front-end task that share only a written contract is the usual safe pair.
+   A back-end and a front-end task that share only the written contract and the API constants file is the
+   usual safe pair, and for a full-stack feature it is the expected one.
 3. The developer works test-first, asks `ba` directly when the plan is unclear, and sends
    `IMPLEMENTATION_READY` to `reviewer` when the tasks are done, with the evidence the protocol asks for (tree
    hash, command output, the mutation it tried, the class it swept).

@@ -22,8 +22,10 @@ wall, and you go and look at the north wall.
 
 ## 1. Check the plan against the code
 
-Read the plan folder (`design.md`, `plan.md`, phase files), then the code the plan touches: data models,
-interfaces, routes, permissions, validation, existing tests, and the project rules in `CLAUDE.md`.
+Read the plan files the PO has sent so far (`design.md`, then `plan.md` and each phase file), then the code the
+plan touches: data models, interfaces, routes, permissions, validation, existing tests, and the project rules in
+`CLAUDE.md`. On a team the PO sends each file as soon as it is written, so start on `design.md` while the PO is
+still writing the phases (see "Review as the files arrive" in step 4). Do not wait for the whole plan.
 
 Look for, in this order:
 
@@ -40,6 +42,10 @@ Look for, in this order:
    approve. A step that deletes volumes, uses the default project name or shared ports, or stores a command in a
    shell variable is a finding. Check the plan against the planning rules `P1` to `P3` in
    `.claude/rules/dev-rules.md`; two layers re-implementing one validation is a finding.
+
+8. **API names.** A plan with both a backend and a frontend task must list the API constants (see step 3) with
+   one name per endpoint. A frontend task that types a path literal, or a name with no backend task that gives
+   it a value, is a finding.
 
 Do not report style or wording. Number the findings `BA-1`, `BA-2`, … and keep numbers stable across rounds.
 
@@ -58,14 +64,55 @@ Status is `open`, `fixed` (you checked the file) or `needs user`.
 
 When no finding is open, list the tasks for the lead: task id, requirement ids, the kind of work (`backend`,
 `frontend`, or `other`, so the lead picks `be-developer`, `fe-developer` or `developer`), files the task owns,
-what it depends on, the test that proves it, and which tasks can run at the same time. For a task that crosses
-backend and frontend, name who owns the API contract and the file it lives in. Two tasks may run in parallel
-only when they share no file and neither depends on the other. When unsure, say sequential.
+what it depends on, the test that proves it, and which tasks can run at the same time. Two tasks may run in
+parallel only when they share no file and neither depends on the other. When unsure, say sequential, but first
+try the splits below: they are how a full-stack plan gets its parallel run.
+
+**Split a partial dependency.** When a task needs only part of another task (for example "Task 1.1, the compose
+files only"), the needed part becomes its own small task and the dependent task depends on that. Never write
+"depends on task X (part of it)". The lead can only wait for a whole task.
+
+**Backend and frontend run side by side.** In a plan with both, the default is two tracks that start together:
+the backend builds schema, API and tests; the frontend builds layout, components, state and tests against the
+API constants below, with mocked responses. The tracks meet only at the contract and in one later integration
+task (real API in place of the mocks), which depends on both. A frontend task that waits for a backend task
+needs a stated reason that is not "the compose file" or "the scaffold".
+
+**Docker files belong to the side that uses them.** Each side owns the container files for its own code: its
+Dockerfile and a compose file for its own tests and its own run (for example `docker-compose.backend.yml` and
+`docker-compose.frontend.yml`, each with its own project name). A task never depends on the other side's
+container files to write or test its code; the frontend does not need the backend running to be built or tested.
+The file that starts both together is its own later task and depends on both sides' Docker files. Only the
+steps that start both sides together wait for it.
+
+**API constants (required for every backend and frontend plan).** The plan names one file of API constants, one
+constant per endpoint, in upper snake case, for example `GET_USER_DETAIL`, `CREATE_ORDER`, `LIST_PRODUCTS`.
+The names, the HTTP method and a one-line purpose are fixed in the plan's contract section before any task
+starts. Then:
+- the frontend uses only these names and never writes a path literal;
+- the backend writes the value (the path) of each constant in the same task that adds the route;
+- a constant with an empty value means "route not built yet": the frontend builds and mocks by name and does
+  not guess the path.
+
+Make a small first task `be-developer` owns that creates the file with all names and empty values (it takes
+minutes), so every frontend task that calls the API depends on that task and on nothing else from the backend.
+Layout and component tasks that call no API depend on nothing. Name the file's one writer (normally
+`be-developer`, who may write this one file even when it sits in the frontend's tree) and its reader.
+An integration task, and the phase's end, depend on every constant having a value.
+
+For a task that crosses backend and frontend, name who owns the API contract and the file it lives in.
 
 ## 4. Work with the team
 
 When your prompt says you are on an `/orc` team, read `.claude/skills/orc/references/team-protocol.md` and
 follow the Business Analyst section: findings go directly to `po`, approval goes to `po` and `main`, and
 developers' questions come to you.
+
+**Review as the files arrive.** The PO sends `PLAN_READY` for each file when it is written, not once for the
+whole plan. Check each part as it comes (design against the code first; each phase file against `design.md` and
+the code), send `CHANGES_REQUIRED` for that part at once, and keep reading the next. Approve only after the PO
+sends the final `PLAN_READY` (every file written): do one pass over the whole folder for traceability (every
+requirement has a task, every task a requirement), the dependencies between files, and the API constants, then
+send `PLAN_APPROVED` naming the version. A part with no findings gets no message; the approval covers it.
 
 Without a team, reply with the verdict (approved or changes required), the findings table and the report path.

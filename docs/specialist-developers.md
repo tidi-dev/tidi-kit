@@ -85,6 +85,11 @@ behaviour ("what does the user see when delete fails?") goes to the BA. Review f
 file, and to both when the problem is at the seam. The lead does not relay. The exact rules are in
 `.claude/skills/orc/references/team-protocol.md`, "Specialist developers".
 
+Every endpoint is an API constant in one file the plan names (`GET_USER_DETAIL`, `CREATE_ORDER`). The frontend
+uses the names only; the backend fills in the value when it adds the route. So the two developers start together:
+the frontend builds layout and components while the backend builds schema and API, and neither waits for the
+other's Docker files.
+
 The default limit of two *active* workers still holds; idle teammates do not count.
 
 ## Examples

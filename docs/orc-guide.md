@@ -328,6 +328,27 @@ tidi round extend audit --by user --reason "one more try"       # one more round
 `ACCEPTED` is not `PASSED`: `wf done` accepts it and prints the accepted findings. If the project changes after
 that, the gate goes `STALE` like any other approval. Do not edit `.tidi/config.json` to get past a limit.
 
+### Time and tokens: `analysis.md`
+
+`tidi wf done` writes `plans/<folder>/analysis.md`, and `tidi analysis` prints the same table at any time (`--write` saves
+it, `--json` gives the data). It answers: how long did the whole thing take, how long did each phase take, and what did
+each agent use.
+
+| Column | Meaning |
+|---|---|
+| Span | first to last message of the agent |
+| Active | the time it was working: gaps between its messages shorter than five minutes (a longer gap is waiting for a message or for you) |
+| Turns, Tools | model replies, and tool calls in them |
+| Input, Output | tokens the model read fresh and wrote |
+| Cache read, Cache write | tokens re-read from, or put into, Claude's prompt cache: cheaper per token, usually the biggest number |
+
+The numbers come from the transcript Claude Code keeps for every agent
+(`~/.claude/projects/<project>/<session>/subagents/agent-<id>.jsonl`, and the session file for the lead). The hook reads
+only the new lines whenever an agent starts, stops or sends a message, and keeps the totals in
+`.tidi/runtime/workflows/<id>/meter.json`, which the terminal dashboard shows. The Codex audit runs outside Claude Code,
+so its rounds have a duration but no token count. The file is not part of the plan approval: writing it does not make
+an approval stale.
+
 ### Other checks added after the Game Cards demo
 
 - **Partial hash.** `tidi snapshot --paths be/ docker-compose.backend.yml` prints `paths:<hash>` for those files only.

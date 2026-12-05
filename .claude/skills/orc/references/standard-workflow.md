@@ -244,7 +244,8 @@ and the audit found nothing worth learning.
 3. Jira and Slack: only when the user asks and a connector for them is already set up in this session. Read
    the ticket for acceptance criteria at the start; post the summary and PR link at the end, to the ticket or
    channel the user names. Never guess a destination.
-4. `tidi wf done` (it prints the accepted audit findings), stop the remaining teammates (`ba`, the developers,
+4. `tidi wf done` (it prints the accepted audit findings and writes `plans/<folder>/analysis.md`: the total time, and the time,
+   turns and tokens of every agent, from Claude Code's transcripts), stop the remaining teammates (`ba`, the developers,
    `reviewer`) with `TaskStop`, and give the final report from `SKILL.md`.
 
 ## Parallel developers

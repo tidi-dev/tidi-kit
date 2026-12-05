@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.8.0 (2026-12-05)
+
+Added
+- **`analysis.md` in every plan folder.** `tidi wf done` writes `plans/<folder>/analysis.md`: the total time, the time
+  of each phase and of each Codex audit round, and for every agent its span, active time, turns, tool calls and tokens
+  (input, output, cache read, cache write), plus a total and a table by role. `tidi analysis` prints it at any time
+  (`--write`, `--json`). The numbers come from Claude Code's transcript of each agent, read incrementally by the hook
+  (`.tidi/scripts/tidi_meter.py`) and kept in `.tidi/runtime/workflows/<id>/meter.json` for the terminal dashboard.
+  The file is left out of the plan hash, so writing it never makes an approval stale. Codex runs outside Claude Code,
+  so its audit rounds show a duration but no tokens.
+- The final report has a `Took:` line.
+
 ## 2.7.0 (2026-12-05)
 
 From the HRMS demo run: the lessons its reviews and audits found, turned into rules through the scribe.

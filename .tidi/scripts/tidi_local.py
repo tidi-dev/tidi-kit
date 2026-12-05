@@ -350,7 +350,9 @@ class Runtime:
         plan = []
         pd = wf.get("plan_dir") or ""
         if pd and os.path.isdir(os.path.join(self.root, pd)):
-            plan = [os.path.join(pd, n) for n in os.listdir(os.path.join(self.root, pd)) if n.endswith(".md")]
+            # analysis.md is written after the work and describes it; it is not part of what anyone approved
+            plan = [os.path.join(pd, n) for n in os.listdir(os.path.join(self.root, pd))
+                    if n.endswith(".md") and n != "analysis.md"]
         return {"plan": plan, "code": [p for p in files if not is_doc(p)], "docs": [p for p in files if is_doc(p)]}
 
     def _reqs_hash(self, wf):
@@ -593,6 +595,8 @@ def main(argv=None):
     p = sub.add_parser("snapshot", help="print `tree:<hash>` of the project's code; hand-offs and approvals cite it")
     p.add_argument("--paths", nargs="+", default=[], help="hash only the code under these folders or files "
                    "(prints `paths:<hash>`, a partial hash that is never a tree hash)")
+    p = sub.add_parser("analysis", help="time and tokens per agent: prints the table, `--write` saves plans/<folder>/analysis.md")
+    p.add_argument("--write", action="store_true"); p.add_argument("--json", action="store_true")
     p = sub.add_parser("baseline", help="commit the project as it is, so diffs and worktrees have a starting point")
     p.add_argument("--yes", action="store_true", help="really commit (the user said yes)")
     p.add_argument("--init", action="store_true", help="also run `git init` when this folder is not a repository")
@@ -631,6 +635,8 @@ def main(argv=None):
             return 0 if ok else 3
         elif a.cmd == "audit":
             return cmd_audit(rt, a, session)
+        elif a.cmd == "analysis":
+            return cmd_analysis(rt, a)
         elif a.cmd == "snapshot":
             return cmd_snapshot(rt, session, a.paths)
         elif a.cmd == "baseline":
@@ -737,6 +743,13 @@ def cmd_wf(rt, a, session):
         adv = sum(1 for f in ((wf.get("audit") or {}).get("findings") or {}).values() if f["state"] == "advisory")
         if adv:
             print(f"  {adv} advisory audit finding(s) did not block; they are listed in the audit reports.")
+    if a.action == "done":
+        try:
+            import tidi_meter as M
+            d, path = M.write(rt, wf)
+            print(f"  took {M.hms(d['wall_sec'])}; time and tokens per agent: {path or 'tidi analysis'}")
+        except Exception as e:  # noqa: BLE001 - the report must never stop a finished workflow
+            print(f"  (analysis not written: {e})")
     if a.action == "resume":
         print("Teammates from an earlier session are gone. Spawn fresh ones and point them at the plan folder "
               "and reports; the gates and rounds below are the checkpoint.")
@@ -890,6 +903,20 @@ def cmd_audit(rt, a, session):
     rt.set_gate("audit", "ACCEPTED", by="user", internal=True,
                 evidence=f"user accepted {', '.join(every)} as known gaps ({redact(a.reason, 160)}); {adv} advisory finding(s) never blocked")
     print(f"accepted {', '.join(ids)}. The audit gate is ACCEPTED (not PASSED): the final report lists {', '.join(every)}.")
+    return 0
+
+
+def cmd_analysis(rt, a):
+    import tidi_meter as M
+    wf = rt.active(any_status=True)
+    if not wf:
+        raise TidiError("no workflow has run in this project yet")
+    if a.write:
+        d, path = M.write(rt, wf)
+        print(f"analysis written to {path or 'the runtime folder only (the workflow has no plan folder)'}")
+    else:
+        d = M.build(rt, wf)
+    print(json.dumps(d, indent=1) if a.json else M.render_md(d))
     return 0
 
 

@@ -133,6 +133,7 @@ Delivered: <what the user can now do, one or two lines>
 Level: <n> (<reason>)  ·  Agents: <role → agent → model actually used>  ·  Skills: <those that mattered>
 Tests: <command> → <result>      Review: <rounds, verdict>      Audit: <PASSED | ACCEPTED (list the accepted findings and the user's reason) | FAILED | BLOCKED | not required>
 Docs: <files updated or "none needed">      Git: <branch / PR URL, or "not committed: waiting for you">
+Took: <total time and the output tokens, from the line `tidi wf done` printed; the full table is plans/<folder>/analysis.md>
 Open: <blockers, unresolved findings, decisions the user must make; "none" if none>
 ```
 

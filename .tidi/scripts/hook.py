@@ -18,6 +18,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tidi_local as T  # noqa: E402
+import tidi_meter as M  # noqa: E402
 
 LEAD_NAMES = {"main", "team-lead"}
 
@@ -103,6 +104,13 @@ def on_send_pre(rt, d, session):
     return 0
 
 
+def measure(rt, session, only):
+    """Update the time and token numbers of the agents that just did something (reads only new transcript lines)."""
+    wf = rt.active(session=session)
+    if wf and only:
+        M.refresh(rt, wf, only=set(only))
+
+
 def on_send_post(rt, d, session):
     ti, resp = d.get("tool_input") or {}, d.get("tool_response") or {}
     roster = rt.roster(session)
@@ -114,6 +122,8 @@ def on_send_post(rt, d, session):
                      "ref": T.redact(line, 160), "preview": T.redact(ti.get("message", ""), limit),
                      "delivery": how, "msg_id": resp.get("msg_id") if isinstance(resp, dict) else None,
                      "tool_use_id": d.get("tool_use_id")}, session)
+    working = {a["agent_id"] for a in roster.get("agents", {}).values() if a.get("state") == "active" and a.get("agent_id")}
+    measure(rt, session, working)
     return 0
 
 
@@ -177,6 +187,7 @@ def on_agent_post(rt, d, session):
         (r.get("pending") or {}).pop(d.get("tool_use_id"), None)
         r["pid"] = os.environ.get("CLAUDE_PID") or r.get("pid")     # lets the dashboard measure this session's memory
     rt.update_roster(session, add)
+    measure(rt, session, {aid})
     wf = rt.active()
     if wf and rec["name"] and not wf.get("sessions"):
         wf["sessions"] = [session]          # a workflow started outside a session belongs to the first one that staffs it
@@ -197,6 +208,7 @@ def on_agent_state(rt, d, session, state):
     name = rt.roster(session)["agents"][aid].get("name") or d.get("agent_type") or aid
     rt.append_event({"type": "agent_state", "agent_id": aid, "name": name, "state": state,
                      "via": d.get("hook_event_name")}, session)
+    measure(rt, session, {aid})
     return 0
 
 

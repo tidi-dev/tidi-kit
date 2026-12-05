@@ -155,6 +155,13 @@ class DevRulesAndScribeTest(unittest.TestCase):
         for name in ("developer", "be-developer", "fe-developer", "nextjs-fe-developer", "po", "ba"):
             self.assertNotIn("handbook/*.md", agent(name)[1])
 
+    def test_modules_wait_for_the_foundation_to_be_approved_not_only_done(self):
+        self.assertIn("(approved)", agent("ba")[1])
+        self.assertIn("REVIEW_APPROVED", agent("ba")[1])
+        flow = read(".claude", "skills", "orc", "references", "standard-workflow.md")
+        self.assertIn("is **approved**", flow)
+        self.assertIn("Foundation hand-offs first", read(".claude", "skills", "orc", "references", "team-protocol.md"))
+
     def test_contract_is_owned_by_the_ba_and_developers_never_edit_plans(self):
         ba = agent("ba")[1]
         for must in ("contract.md", "Foundation first, then modules", "SF-n", "Contract changes"):

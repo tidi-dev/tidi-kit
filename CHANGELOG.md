@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.9.0 (2026-12-05)
+
+From the second HRMS run (parallel clones): a defect in the database test harness (T1.B1) was reported by the reviewer
+after the modules built on it had been handed off, so every module was re-reviewed.
+
+Changed
+- **A module starts only when the foundation task it needs is approved**, not when it is merely done. The BA writes
+  `Depends on: T1.B1 (approved)`, the lead waits for the reviewer's `REVIEW_APPROVED` for that task, and the reviewer
+  takes foundation hand-offs before module hand-offs. Modules still run side by side once their foundation piece is
+  approved, and they do not wait for each other.
+
 ## 2.8.0 (2026-12-05)
 
 Added

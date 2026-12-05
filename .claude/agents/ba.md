@@ -99,7 +99,11 @@ files only"), the needed part becomes its own small task and the dependent task 
   (every name from the contract, with its path as the contract states it), shared types, the error helper and
   middleware skeleton, database setup, test helpers, the container files and compose files for that side. One
   backend foundation developer and one frontend foundation developer start together and share no file. Cut the
-  foundation into small tasks, so a module can start as soon as the piece it needs is done.
+  foundation into small tasks, so a module can start as soon as the piece it needs is approved.
+  **A module depends on a foundation task being approved, not only done:** write `Depends on: T1.B1 (approved)`.
+  The reviewer must have sent `REVIEW_APPROVED` for it before the lead starts the module's developer, because a
+  defect in the database setup, the test helpers or the error helper found after the modules were built on it sends
+  every module back for a re-run. Module tasks need no such wait for each other: they share no file.
 - **Module tasks** each own one folder of one feature (for example `departments/`, `employees/`) and
   nothing else. A module reads the foundation and the contract and never edits them. Modules of the same side
   share no file, so the lead can run a clone of the developer for each module at once (`be-developer-2`,
@@ -111,7 +115,7 @@ by the constant names until the matching backend module is done. An integration 
 mocks) depends on every module it joins.
 
 **Backend and frontend run side by side.** In a plan with both, the two foundation tasks start together, and
-then each side's modules start together as their foundation pieces finish. A frontend task that waits for a
+then each side's modules start together as their foundation pieces are approved. A frontend task that waits for a
 backend task needs a stated reason that is not "the compose file" or "the scaffold".
 
 **Docker files belong to the side that uses them.** Each side owns the container files for its own code: its

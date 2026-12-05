@@ -257,10 +257,12 @@ matters. The usual shape for a full-stack plan:
 1. **Wave 1, foundation.** `be-developer-1` and `fe-developer-1` start together. They build the shared files the
    contract lists (the constants file, shared types, error helper, database setup, test helpers, container
    files). They share no file.
-2. **Wave 2, modules.** As each foundation task that a module needs is done, start one clone per module task, each
+2. **Wave 2, modules.** As each foundation task that a module needs is **approved** (you have seen the reviewer's
+   `REVIEW_APPROVED` for it; a hand-off that is only "done" is not enough), start one clone per module task, each
    owning one folder: `be-developer-2` for `departments/`, `be-developer-3` for `employees/`, `fe-developer-2`,
    and so on, up to the limits. A clone does not edit the foundation or `contract.md`; if it needs a change it
-   asks `ba`, and the foundation developer (still running, or restarted) makes it.
+   asks `ba`, and the foundation developer (still running, or restarted) makes it. Waiting for the approval costs
+   a few minutes and saves re-running every module that was built on a defect in the foundation.
 3. **Wave 3, integration.** The BA's integration task joins backend and frontend modules, then the tests run on
    the whole tree.
 

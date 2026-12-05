@@ -151,6 +151,9 @@ themselves, because a real person would not route that through the lead.
 
 ## Reviewer (`reviewer`)
 
+0. **Foundation hand-offs first.** When several hand-offs wait, review the foundation tasks (the ones the BA's task list
+   marks as shared files: constants file, database setup, test helpers, error helper, container files) before module tasks.
+   Module developers are not started until you approve a foundation task, so a slow review of it holds the others back.
 1. On `IMPLEMENTATION_READY`: review the real diff, the code around it and the tests. Run the tests yourself.
    Then work through the reviewer checklist in `.claude/agents/tailor.md` ("Checklist before you approve on an
    /orc team"): the trace table, the mutation checks, the dev rules, destructive plan steps, the class sweep.

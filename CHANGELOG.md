@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.10.0 (2026-12-13)
+
+From a read of the `andrej-karpathy-skills` `CLAUDE.md`: a short file of checkable, imperative rules works better
+than a long one.
+
+Changed
+- **`CLAUDE.template.md` has a "How to work" section** before "Stack", so every project's `CLAUDE.md` starts with four
+  behavioural rules: think before coding (state assumptions, list readings, ask), simplicity first, surgical changes
+  (every changed line traces to the request; remove only your own orphans), and goal-driven execution (turn the task
+  into a check, and call it done only after running the command from **Commands**). It opens with the
+  caution-over-speed note and closes with how to tell the rules work. A comment tells `/kickoff` to keep the section
+  and the file short (about 200 lines), with each rule one sentence an agent can check.
+
 ## 2.9.0 (2026-12-05)
 
 From the second HRMS run (parallel clones): a defect in the database test harness (T1.B1) was reported by the reviewer

@@ -7,6 +7,36 @@ _(One paragraph: what the product is, who uses it, where it runs.)_
 - **UI rules:** `DESIGN.md`.
 - **Business context:** `BLUEPRINT.md` at the repo root (answers collected by the `blueprint-gate` skill).
 
+## How to work
+
+<!-- Keep this section as written unless the user changes it. Keep the whole file short (about 200 lines): write
+     each rule as one imperative sentence an agent can check, and leave out anything the code or the plan already
+     says. Add project rules below (Rules for simplify and review), not here. -->
+
+These rules favour caution over speed. For a trivial change (a typo, an obvious one-liner) use judgment.
+
+1. **Think before coding. Don't assume, don't hide confusion, surface tradeoffs.**
+   - State your assumptions. If something is unclear, stop, name what is unclear and ask.
+   - If a request has more than one reading, list them; don't pick one silently.
+   - If a simpler approach exists, say so and push back.
+2. **Simplicity first. The least code that solves the problem, nothing speculative.**
+   - No feature, abstraction for single-use code, option or configurability that was not asked for.
+   - No error handling for a case that cannot happen.
+   - Test: would a senior engineer call it overcomplicated? If you wrote 200 lines and 50 would do, rewrite it.
+3. **Surgical changes. Touch only what you must, clean up only your own mess.**
+   - Don't improve, reformat or refactor neighbouring code or comments; match the existing style.
+   - Remove the imports, variables and functions that your change made unused. Mention other dead code; don't
+     delete it.
+   - Test: every changed line traces to the request.
+4. **Goal-driven execution. Define the success check, then loop until it passes.**
+   - Turn the task into a check: "add validation" becomes "tests for invalid input, then make them pass"; "fix the
+     bug" becomes "a test that reproduces it, then make it pass"; "refactor" becomes "tests pass before and after".
+   - For a multi-step task state the plan as `1. step → verify: check`.
+   - Say a thing is done only after you ran the command from **Commands** and saw it pass.
+
+These rules are working when diffs hold only the requested change, code is simple the first time, and questions
+come before the work, not after a mistake.
+
 ## Stack
 
 _(Framework, language, styling, data layer, auth, tests, CI/CD, hosting. Pinned versions and why.)_

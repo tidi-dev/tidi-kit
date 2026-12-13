@@ -221,6 +221,14 @@ class DevRulesAndScribeTest(unittest.TestCase):
             self.assertIn(must, skill)
         self.assertIn("Fast path (simple demo)", read(".claude", "skills", "blueprint-gate", "SKILL.md"))
 
+    def test_claude_template_starts_with_the_four_working_rules_before_the_stack(self):
+        text = read(".claude", "templates", "CLAUDE.template.md")
+        self.assertIn("## How to work", text)
+        self.assertLess(text.index("## How to work"), text.index("## Stack"))
+        section = text[text.index("## How to work"):text.index("## Stack")]
+        for rule in ("Think before coding", "Simplicity first", "Surgical changes", "Goal-driven execution"):
+            self.assertIn(f"**{rule}.", section)
+
     def test_audit_defaults_to_two_rounds(self):
         with open(os.path.join(KIT, ".tidi", "config.json")) as f:
             self.assertEqual(json.load(f)["limits"]["audit_rounds"], 2)

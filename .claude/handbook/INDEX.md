@@ -9,6 +9,7 @@ automatically. Read this index, then open only the topic files that match your t
 | `naming.md` | name a function, variable or boolean | `NAME-n` |
 | `functions.md` | write or change a function: parameters, size, early returns, if/else and switch chains | `FUNC-n` |
 | `hygiene.md` | handle duplication, magic numbers and strings, errors, comments, dead code | `HYG-n` |
+| `design.md` | shape a type, a module or a boundary, plan a repo-wide change, or remove old code | `DES-n` |
 
 Each entry has an id, one sentence, and a `Bad:` and a `Good:` example, each in its own code block. Every entry was
 approved by the user, so there is no status. Every topic file has its own id prefix and its own counter

@@ -1,10 +1,10 @@
 # Development rules (shared, planning)
 
-Read by developers at start, by the reviewer as a checklist, and by the PO and BA for the planning rules.
-Each rule has an id, one sentence, the finding that produced it, and how to check it. `active` = seen in two
-workflows (rounds of one run count once), or approved by the user. `candidate` = from one run, follow it anyway.
-Only the scribe agent changes this file, and only after the user approves its proposal
-(see `docs/dev-rules.md`). Backend rules are in `dev-rules-be.md`, frontend rules in `dev-rules-fe.md`.
+Read by developers at start, by the reviewer as a checklist, by the PO and BA for the planning rules. Each rule has an
+id, one sentence, the finding that produced it, how to check it and, for a new rule, what enforces it (`Enforced by:`
+lint rule, test, hook, prose only). `active` = seen in two workflows (rounds of one run count once), or approved by
+the user. `candidate` = from one run, follow it anyway. Only the scribe agent changes this file, and only after the
+user approves its proposal (see `docs/dev-rules.md`). Backend rules: `dev-rules-be.md`; frontend: `dev-rules-fe.md`.
 
 ## General (every developer)
 

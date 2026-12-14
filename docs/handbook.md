@@ -12,12 +12,13 @@ maps a value to an action becomes an object keyed by the value.
   naming.md       NAME-n: names of functions, variables, booleans
   functions.md    FUNC-n: parameters, size, early returns, if/else and switch chains
   hygiene.md      HYG-n: duplication, magic values, errors, comments, dead code
+  design.md       DES-n: types, modules and boundaries, removing old code, repo-wide changes
 ```
 
 It is separate from `.claude/rules/` on purpose. Claude Code loads everything in `rules/` at the start of every
 session, so those files stay short (about 60 lines). The handbook is **not** loaded automatically and has no
 total size limit: an agent reads `INDEX.md` (a few lines), then opens only the topic files that fit its task.
-A topic file stays under about 150 lines; the scribe splits one that grows past that.
+A topic file stays under about 150 lines; split one that grows past that by hand.
 
 Every entry is one sentence plus a `Bad:` and a `Good:` example, each in its own fenced ```` ```ts ```` block, so a
 developer and the reviewer read the same thing. Example (`FUNC-1`, at most 2 parameters):
@@ -60,6 +61,6 @@ an entry, copy it into the kit's handbook by hand and run `python3 -m unittest d
 
 | It is | Put it in |
 |---|---|
-| a standard that holds in any language (naming, function size, errors, tests, API design, UI behaviour) | the handbook |
+| a standard that holds in any language (naming, function size, errors, tests, design of types and modules, API design, UI behaviour) | the handbook |
 | a mistake this project's reviews or audits found (for example a PATCH that changed fields it was not sent) | `.claude/rules/dev-rules*.md`, written by the scribe, ids `R<n>` |
 | a planning rule for the PO and BA | `.claude/rules/dev-rules.md` (`P`) |

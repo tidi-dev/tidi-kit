@@ -1,5 +1,28 @@
 # Changelog
 
+## 2.11.0 (2026-12-14)
+
+From a read of a post by `@poteto` on pushing agent judgment into code you own (x.com/poteto/status/2130046873268334977):
+a rule a tool can fail on is checked every time, and a rule in prose is checked only when someone remembers it.
+
+Changed
+- **The scribe asks "can a tool decide this?" before it writes a prose rule.** A new rule says what enforces it with
+  `*Enforced by:*` (`lint rule`, `test`, `hook` or `prose only`). The field is required on a new proposal and optional
+  on `R1` to `R29`. The scribe only proposes the tool; a developer builds it as an ordinary task.
+- **`tailor` runs the project's mutation tool in every review** (`/guard`, a plan's `guard-phase`, an `/orc` reviewer)
+  when `CLAUDE.md` lists one in the Guards table, in a scratch copy and on the changed files, and reads the surviving
+  mutants. `/guard` also runs the other Guards commands. On an `/orc` team the manual mutations stay as the fallback.
+- **`/kickoff` proposes Guards** in the plan step, from the stack: the user keeps, changes or drops each one, and every kept guard is a Phase 1 task approved with the plan.
+- **The handbook test now checks every entry.** Its entry split matched `R12` but not `DES-1`, `FUNC-1` or `HYG-5`, so
+  the Bad and Good check ran on zero entries; it runs on all of them now.
+
+Added
+- **A `## Guards` table in `CLAUDE.template.md`**, after Commands, replacing the `Other guards` row: import and
+  architecture boundaries, unused exports and dead code, mutation testing, a hostile-input helper, and an `Other` row.
+- **Handbook topic `design.md`** with `DES-1` to `DES-4` (make illegal states unrepresentable, a module hides its steps,
+  removing legacy code is its own task, change many files with an AST tool).
+- `.tidi/tests/test_version.py`: `VERSION`, the README version and the first CHANGELOG heading must agree.
+
 ## 2.10.0 (2026-12-13)
 
 From a read of the `andrej-karpathy-skills` `CLAUDE.md`: a short file of checkable, imperative rules works better

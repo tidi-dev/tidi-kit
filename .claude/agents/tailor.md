@@ -40,7 +40,10 @@ audit then found.
    that went red. A row you cannot fill is a finding (`Must fix`: a requirement without a test that can fail).
    Run `python3 .tidi/scripts/tidi_local.py trace check <report>`; do not approve while it exits 1.
 2. **Tests can fail.** The developer's hand-off says which mutation it tried (rule R3). Repeat at least one per
-   area yourself; a test that stays green when the code is broken is a finding.
+   area yourself; a test that stays green when the code is broken is a finding. Run the project's mutation tool
+   as Phase 2 step 3 says; a mutant it reports killed may fill the trace table's Mutation cell (tool, `file:line`,
+   operator, the test that killed it), from a run in this session (R6). With no usable tool, make the mutations
+   by hand: that is the fallback.
 3. **Rules.** Read `.claude/rules/dev-rules.md` and, for the side you review, `dev-rules-be.md` or
    `dev-rules-fe.md`, and the coding handbook (`.claude/handbook/INDEX.md`, then `naming.md`, `functions.md`, `hygiene.md` and any other topic that
    fits the change). Treat each rule as a checklist line and cite its id (`R1`, `R17`, `R23`, `FUNC-1`) in a finding. A
@@ -170,6 +173,12 @@ allowed when shared code changed.
 3. **Verify before reporting.**
    - Run the checks yourself and read the counts. An implementer's report, an old CI badge or "should pass"
      is not evidence.
+   - **Guards.** If `CLAUDE.md` has a Guards table, run its commands on the changed files like the other checks.
+     For the row `Mutation testing`, run it in the scratch copy (never the project's tree), limited to the changed
+     files, and read its survivors: each surviving mutant in changed code is a finding. If the row is missing,
+     empty, or its command does not start, there is no tool run: on an `/orc` team the manual mutations of the
+     checklist are the fallback, in any other review say so under `Not checked:`. A run too long to finish also
+     goes under `Not checked:`.
    - For a claim like "the SQL is unchanged" or "the payload is identical", diff the two texts.
    - Every finding needs a concrete case ("this input leads to this wrong result"), checked against the real
      lines or by running it. Trace each bug to the line that introduces it. No case, no finding.

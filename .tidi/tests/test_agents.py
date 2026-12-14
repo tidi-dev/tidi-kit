@@ -130,21 +130,43 @@ class DevRulesAndScribeTest(unittest.TestCase):
     def test_the_handbook_index_lists_real_topics_with_ids_and_stays_small(self):
         index = read(".claude", "handbook", "INDEX.md")
         topics = re.findall(r"^\| `([\w-]+\.md)` \|", index, re.M)
-        self.assertEqual(set(topics), {"naming.md", "functions.md", "hygiene.md"})
+        self.assertEqual(set(topics), {"naming.md", "functions.md", "hygiene.md", "design.md"})
         for name in topics:
             text = read(".claude", "handbook", name)
             self.assertLessEqual(len(text.splitlines()), 150, f"{name}: split it into two topics")
-            for entry in re.split(r"(?m)^(?=- \*\*[A-Z]\d+ )", text)[1:]:
+            for entry in re.split(r"(?m)^(?=- \*\*[A-Z]+-\d+\*\* )", text)[1:]:
                 self.assertTrue(re.search(r"(?ms)^\s*Bad:\s*\n\s*```ts\n.*?```.*?^\s*Good:\s*\n\s*```ts\n.*?```", entry),
                                 f"{name}: every entry needs a bad and a good example: {entry[:40]}")
             ids = re.findall(r"^- \*\*([A-Z]+-\d+)\*\* ", text, re.M)
             self.assertTrue(ids, name)
             self.assertEqual(len(set(ids)), len(ids), f"{name}: duplicate id")
         self.assertEqual({f for f in os.listdir(os.path.join(KIT, ".claude", "handbook"))}, set(topics) | {"INDEX.md"})
-        prefixes = {"naming.md": ("NAME", 3), "functions.md": ("FUNC", 4), "hygiene.md": ("HYG", 5)}
+        prefixes = {"naming.md": ("NAME", 3), "functions.md": ("FUNC", 4), "hygiene.md": ("HYG", 5), "design.md": ("DES", 4)}
         for name, (prefix, count) in prefixes.items():       # each topic has its own prefix and its own counter
             ids = re.findall(r"^- \*\*([A-Z]+-\d+)\*\* ", read(".claude", "handbook", name), re.M)
             self.assertEqual(ids, [f"{prefix}-{i}" for i in range(1, count + 1)], name)
+
+    def test_design_topic_keeps_legacy_removal_in_its_own_task(self):
+        design = read(".claude", "handbook", "design.md")
+        entry = re.split(r"(?m)^(?=- \*\*[A-Z]+-\d+\*\* )", design)
+        des3 = [e for e in entry if e.startswith("- **DES-3**")]
+        self.assertEqual(len(des3), 1)
+        self.assertIn("Removing a legacy API or pattern is its own task in an approved plan", des3[0])
+        self.assertIn("leave it and report it", des3[0])
+        self.assertLess(des3[0].index("its own task"), des3[0].index("leave it and report it"))
+        des4 = [e for e in entry if e.startswith("- **DES-4**")]
+        self.assertEqual(len(des4), 1)
+        self.assertIn("$$$ARGS", des4[0])
+        self.assertIn("--update-all", des4[0])
+        self.assertIn("--pattern 'getUser($$$ARGS)' --rewrite 'fetchUser($$$ARGS)' --update-all", des4[0])
+        self.assertTrue(re.search(r"(?m)^\| `design\.md` \|.*\| `DES-n` \|$", read(".claude", "handbook", "INDEX.md")))
+
+    def test_handbook_docs_do_not_hand_the_handbook_to_the_scribe(self):
+        row = [l for l in read("README.md").splitlines() if l.startswith("| `.claude/handbook/`")]
+        self.assertEqual(len(row), 1)
+        self.assertNotIn("through the scribe", row[0])
+        self.assertIn("each entry approved by the user", row[0])
+        self.assertNotIn("the scribe splits", read("docs", "handbook.md"))
 
     def test_handbook_is_read_by_developers_and_reviewer_and_never_edited_by_the_scribe(self):
         for name in ("developer", "be-developer", "fe-developer", "nextjs-fe-developer", "tailor"):

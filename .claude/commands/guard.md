@@ -39,7 +39,7 @@ Launch one `tailor` in **simplify** mode. Its prompt carries:
 - **Project rules:** "read `CLAUDE.md`, `.claude/rules/*` and, for UI changes, `DESIGN.md`". They hold the
   never-change list for simplification and the check commands.
 - **Evidence commands:** the check commands from `CLAUDE.md` (lint, typecheck, unit, integration, build, and
-  any size or config guards). Never add the e2e command: e2e is a separate last step, and then only the spec
+  every command in the Guards table except `Mutation testing`). Never add the e2e command: e2e is a separate last step, and then only the spec
   files for the changed UI, never the whole suite.
 - **Formatter:** after editing, run the project's auto-fix command on every touched file. List them with
   `git diff --name-only HEAD; git ls-files --others --exclude-standard`, inlined via `$(…)`.
@@ -52,7 +52,8 @@ start only after this step, so they see the same final code.
 In **one message**, launch both agents. Tell each not to read the other's report.
 
 **`tailor` in `review` mode.** Its prompt carries the context, the plan path and file list, the **Review Focus**
-list, the owner decisions (not to be re-opened), the project rules and the same evidence commands. Report shape:
+list, the owner decisions (not to be re-opened), the project rules and the same evidence commands, plus the `Mutation testing` command from the Guards table,
+which `tailor` runs in a scratch copy of the project (never the project's own tree). Report shape:
 the agent's standard one (numbered Must / Should / Nice findings, Verdict, Declined to judge, Evidence, Not
 checked), saved to `reports/code-review-<YYYY-MM-DD>.md`.
 

@@ -23,6 +23,13 @@ Each rule has an id, one sentence, why (the finding that produced it), how to ch
 the user). The files stay short (about 60 lines each) because they are read at every spawn. Rules are **per
 project**: each project's copy of the kit has its own, and `install.sh --update` keeps a copy you changed.
 
+A new rule also says what enforces it: `*Enforced by:* <kind> (<what, where>)`, where `<kind>` is `lint rule`,
+`test`, `hook` or `prose only`. A type check or a linter is written `lint rule`; when the project has no such tool
+yet, keep the kind and say so in the detail, for example `*Enforced by:* lint rule (none installed: add as a task)`.
+Never a bare `none installed...` as the kind. A rule a tool can fail on is better than a sentence a person must
+remember, so the rule line stays as the pointer and the tool does the checking. The field is required on a new proposal and
+optional on `R1`-`R29`, which are not rewritten.
+
 The first rules were the draft from the Game Cards run. `R1`, `R6` and `R7` started as `active`, because the demo showed
 them in more than one round; the rest start as `candidate`. That split is a judgement from one run, not a
 measurement.
@@ -45,7 +52,8 @@ the end-of-run look at what repeated.
 1. **propose** (default): reads the review and audit reports and the current rules, and writes
    `plans/<folder>/reports/rules-proposal.md` and nothing else. A finding an existing rule covers adds a
    `seen` count; a new rule needs a class of mistake, not a single finding; promotion needs two sightings or
-   your word; each change is a small diff under its own heading.
+   your word; each change is a small diff under its own heading. Before it writes a prose rule it asks "can a
+   tool decide this?"; it proposes the tool, and a developer builds it as an ordinary task.
 2. You approve per heading.
 3. **apply**: the scribe is started again with your approval quoted, and edits only `dev-rules*.md` for the
    headings you approved.

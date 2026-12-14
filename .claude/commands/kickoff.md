@@ -78,6 +78,12 @@ the next step.
   - Check versions against the registry if the network allows.
   - Otherwise write the known floors, for example the `cloudflare` skill's version table, and add a Phase 1
     step to pin the exact versions.
+- **Guards:** from the stack and the design, propose a guard for each kind the stack has a tool for (the kinds
+  are the rows of the Guards table in `.claude/templates/CLAUDE.template.md`), with its command. The user keeps,
+  changes or drops each one. Every guard kept becomes a task in Phase 1 of the plan and is approved with the plan.
+  - Name a tool only when its official page was read this session or the design cites it. Otherwise leave the
+    guard out and list its kind under the open questions in the hand-off.
+  - Never impose one.
 - **Phase 1** is the first code phase. `CLAUDE.md`, `DESIGN.md` and the tailored agent are not plan phases;
   steps 5 and 6 produce them.
 - **Don't start implementing:** where the skill says to implement once approved, `/kickoff` continues with
@@ -95,6 +101,9 @@ repo root as `CLAUDE.md` and `DESIGN.md`. Never write them inside `.claude/`.
   - Requirements and business rules are linked to the plan, not copied.
   - Put the rules in `CLAUDE.md`. Move them to `.claude/rules/<project>-quality.md` only if `CLAUDE.md` would
     otherwise go over about 200 lines.
+  - **Guards:** write one row (kind, what it catches, command) for each guard the approved plan has a task for
+    and delete every other row, so no `_( )_` is left in the table. Never add a dependency or write config
+    here; the Phase 1 task does that.
 - **`DESIGN.md`:**
   - §1 (the kit's visual identity) and §5 (the accessibility baseline), unchanged, unless the user tightens
     them;

@@ -57,7 +57,20 @@ _(Framework, language, styling, data layer, auth, tests, CI/CD, hosting. Pinned 
 | Integration tests | _( )_ |
 | End-to-end tests (last step only; run the spec files for the changed UI, never the whole suite) | _( )_ |
 | Build | _( )_ |
-| Other guards (bundle size, production config, …) | _( )_ |
+
+## Guards
+
+<!-- Checks a tool runs, so a reviewer does not have to judge them. Keep a row only when the project has the tool:
+     delete every row you do not keep, because a leftover `_( )_` fails /kickoff step 5. /kickoff proposes rows from
+     the stack and the user approves each. Write each command scoped to the changed files where the tool allows. -->
+
+| Guard | Catches | Command |
+|---|---|---|
+| Import and architecture boundaries | a module reaching into another module's inner files | _( )_ |
+| Unused exports and dead code | code nothing calls, which agents copy | _( )_ |
+| Mutation testing | tests that stay green when the code is broken | _( )_ |
+| Hostile-input (fuzz) helper | client input that returns 500 | _( )_ |
+| Other (bundle size, production config, …) | a size or configuration fault that only shows in production | _( )_ |
 
 ## Architecture
 

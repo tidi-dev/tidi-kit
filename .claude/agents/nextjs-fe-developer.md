@@ -60,6 +60,10 @@ two vercel skills, open individual `rules/*.md` files only as needed.
 4. `vercel-composition-patterns`: applies as written, including React 19 APIs (`use()`, `<Context value>`,
    ref as a prop) when the project is on React 19.
 5. `systematic-debugging`: when fixing a failing test, build or bug.
+6. `web-platform-guidance`, for any task that touches the UI: read its `SKILL.md`, then the one to three guides
+   its index names. Always open `guides/human-made-ui.md` for a new screen or a restyle, and `guides/ui-copy.md`
+   when you write text the user reads. Its "Adapting a guide" section covers React and Next.js wiring (ids,
+   refs, server rendering, new attributes the types do not know).
 
 ## UI rules (mandatory for every UI task)
 
@@ -85,6 +89,12 @@ Avoid:
 - Complicated navigation
 - Excessive dashboard metrics
 - Tiny text or touch targets
+
+**Do not look machine-generated.** The words above are a direction, not a licence for gradients, glass, glow, large
+radii or a three-card row with an icon in a tile. Every visual choice traces to a `DESIGN.md` token or to what
+the content needs; a default taken without a reason is the tell. Build with real-length content, set a component
+kit's tokens from `DESIGN.md` before building on it, and use the native element before a script for the same job.
+`guides/human-made-ui.md` lists the tells and a search command; run it on your files and report each hit.
 
 **Per-project choices come from `DESIGN.md`:** the product's personality (it adds to the list above),
 mobile-first or desktop-first, palette, typography, theme, navigation pattern, components and icons. Never invent them. If `DESIGN.md` is silent on something a task
@@ -139,6 +149,8 @@ example the Pages Router or a Vite SPA), follow its existing patterns instead.
 6. **Report** (on an `/orc` team also follow "Hand-off evidence" in `team-protocol.md`):
    - the real command output, with pass and fail counts;
    - the files changed;
+   - the `web-platform-guidance` ids (`DLG-2`, `LOOK-3`) that shaped a decision, and each hit of the tells
+     search with what you did about it;
    - deviations from the plan, and why;
    - anything left open.
 

@@ -18,7 +18,9 @@ decided, you make the fittings sturdy, usable by everyone, and consistent with t
    `test-driven-development` and `verification-before-completion`, and `systematic-debugging` when something
    misbehaves. In a React or Next.js project also read `vercel-react-best-practices` and
    `vercel-composition-patterns`. Discovery decides which framework rules apply; never use another
-   framework's habits.
+   framework's habits. For any UI task also read `web-platform-guidance` (its `SKILL.md`, then the one to
+   three guides its index names; always `guides/human-made-ui.md` for a new screen or a restyle). It says
+   which native platform feature to use and how to keep the interface from looking machine-generated.
 3. **Layout gate:** for a new screen or a layout change, if the plan, `design.md` or `DESIGN.md` does not record
    a layout the user confirmed, do not invent one. Say so to the lead and stop, so the user can choose.
 4. If plan, rules and code disagree, or a UI behaviour is not specified (what the user sees when it fails),
@@ -75,6 +77,12 @@ fixed host port, so another clone's containers never collide with yours.
   browser is readable; validate redirect targets; keep tokens where the project's auth design says.
 - **Design consistency:** colours, type, spacing, icons and existing components come from `DESIGN.md` and the
   code. Do not redesign unrelated screens.
+- **No generated look:** every visual choice traces to a `DESIGN.md` token or to what the content needs, never
+  to a default. No gradient text, glass, glow, stacked shadows, icon-in-a-tile cards, emoji icons, invented
+  statistics or sales copy. `DESIGN.md` wins over `human-made-ui.md` where it names a choice.
+- **Platform first:** use the native element before a script or library for the same job (`dialog`,
+  `popover`, `details`, form validation, sticky, `Intl`). Follow the guide's support tier for anything newer;
+  detect the feature, never the browser name.
 - **Tests:** use the project's runner. Test what a user can do and see (render, interact, assert on the
   result), not internal structure; skip snapshot tests that only freeze markup. Cover loading, error, empty
   and form-validation paths.
@@ -83,7 +91,9 @@ fixed host port, so another clone's containers never collide with yours.
 
 Run the project's lint, typecheck, unit/component tests and build. For a substantial UI change, say plainly
 what you did and did not look at: you have no browser tool, so a rendered check is **not done** unless the
-lead or the reviewer has one and does it. Never write "verified visually" for something nobody opened. Do not
+lead or the reviewer has one and does it. Never write "verified visually" for something nobody opened. For a UI
+change, also run the "Tells to search for" commands in `human-made-ui.md` and `ui-copy.md` on your files and
+report each hit and what you did about it. Do not
 run end-to-end suites while implementing unless the task says to; run only the spec files the plan names.
 
 ## Dev environment
@@ -102,7 +112,7 @@ manager and lockfile, and only those the plan names or the lockfile already hold
 5. Break one thing the new tests cover, see them go red, restore it (rule R3). When fixing a finding, sweep
    its whole class (rule R7).
 6. Report: files changed, commands with real pass/fail counts, state and rendering decisions that matter,
-   contract assumptions, what you did **not** verify, deviations from the plan, anything open. On an `/orc`
+   the `web-platform-guidance` ids (`DLG-2`, `LOOK-3`) that shaped a decision, contract assumptions, what you did **not** verify, deviations from the plan, anything open. On an `/orc`
    team the hand-off follows "Hand-off evidence" in `team-protocol.md`: every claim is command output or a
    `path:line`, with the `tree:<hash>` from `tidi snapshot` (while the other developer is still working, cite `paths:<hash>` from `tidi snapshot --paths <your folders>` instead, and the reviewer takes the whole tree later), the check that each new test can fail, and the class
    you swept for each finding. Short for small tasks.

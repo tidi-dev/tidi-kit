@@ -40,6 +40,12 @@ other projects never see it.
 facts only) or add a skill under `.claude/skills/`. Only do that for something the agents repeatedly get
 wrong; most stacks need nothing.
 
+**Web platform guidance.** For UI work the frontend agents also read `.claude/skills/web-platform-guidance/`: a
+short index and 12 guides on using the current web platform (native `dialog` and `popover`, forms, CSS layout,
+motion, accessibility, performance, security) and on keeping an interface from looking machine-generated. It is
+offline and framework-neutral, ranks below `DESIGN.md` and the project's own components, and marks each feature
+Widely available, Newly available or Limited from a dated snapshot (`guides/support.md`).
+
 ## Backend Docker-first
 
 `be-developer` installs, builds, migrates, tests and lints **inside containers**, not on the laptop. It will not

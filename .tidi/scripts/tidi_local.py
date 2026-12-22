@@ -324,19 +324,25 @@ class Runtime:
             full = os.path.join(self.root, rel)
             if os.path.islink(full) or not os.path.isfile(full):
                 continue
-            h.update(rel.encode() + b"\0")
-            with open(full, "rb") as f:
-                data = f.read()
+            h.update(os.fsencode(rel) + b"\0")
+            try:
+                with open(full, "rb") as f:
+                    data = f.read()
+            except OSError as e:
+                raise TidiError(f"cannot read {redact(rel)} to hash the project's code: {e.strerror or type(e).__name__}")
             if plan:        # the user's approval marker is written after the BA approves; it is not a plan change
                 data = b"\n".join(l for l in data.split(b"\n") if not l.startswith(b"**Status:**"))
             h.update(data)
         return h.hexdigest()[:16]
 
     def _tracked(self):
-        out = subprocess.run(["git", "ls-files", "-co", "--exclude-standard", "-z"], cwd=self.root,
-                             capture_output=True, text=True)
+        try:    # bytes, decoded with the file system's own rule, so a name that is not UTF-8 survives
+            out = subprocess.run(["git", "ls-files", "-co", "--exclude-standard", "-z"], cwd=self.root,
+                                 capture_output=True)
+        except OSError as e:
+            raise TidiError(f"cannot list the project's files with git: {e.strerror or type(e).__name__}")
         if out.returncode == 0:
-            return [p for p in out.stdout.split("\0") if p]
+            return [os.fsdecode(p) for p in out.stdout.split(b"\0") if p]
         files = []
         for base, dirs, names in os.walk(self.root):
             dirs[:] = [d for d in dirs if not d.startswith(".") and d not in ("node_modules", "__pycache__")]
@@ -607,6 +613,9 @@ def main(argv=None):
     p.add_argument("--by", default="lead"); p.add_argument("--evidence", default="")
     p = sub.add_parser("run-tests", help="run a test command and record the real result as the tests gate")
     p.add_argument("command", nargs=argparse.REMAINDER)
+    p = sub.add_parser("check", help="run the project's checks from CLAUDE.md once and write a receipt for this code; "
+                       "`--verify` only asks whether a passing receipt matches the code as it is now")
+    p.add_argument("--verify", action="store_true")
     p = sub.add_parser("escalate", help="record a model escalation and print the model to use")
     p.add_argument("--role", required=True); p.add_argument("--reason", required=True)
     p = sub.add_parser("status"); p.add_argument("--json", action="store_true")
@@ -647,6 +656,8 @@ def main(argv=None):
             return cmd_gate(rt, a)
         elif a.cmd == "run-tests":
             return cmd_run_tests(rt, a.command)
+        elif a.cmd == "check":
+            return cmd_check(rt, a, session)
         elif a.cmd == "escalate":
             role = rt.config["roles"].get(a.role) or {}
             model = role.get("escalate_model")
@@ -800,6 +811,50 @@ def cmd_run_tests(rt, command):
         print(f"summary: {summary}")
     print(f"tests gate: {'PASSED' if code == 0 else 'FAILED'} (exit {code})")
     return 0 if code == 0 else 1
+
+
+def cmd_check(rt, a, session):
+    """Exit 0 pass, 1 a check failed / a CLAUDE.md row is malformed / the tree changed while the checks ran / no passing
+    receipt, 2 no checks found."""
+    import tidi_check as K
+    if a.verify:
+        ok, message = K.verify(rt)
+        print(message, file=sys.stdout if ok else sys.stderr)
+        return 0 if ok else 1
+    text = K.read_claude(rt.root)
+    try:
+        checks = K.parse_checks(text) if text is not None else []
+        skipped = K.skipped_rows(text) if text is not None else []
+    except K.CheckError as e:
+        raise TidiError(str(e))
+    for purpose in skipped:
+        print(f"not run: {redact(purpose)}")
+    if not checks:
+        print("tidi: no checks found: CLAUDE.md is missing, or its Commands and Guards tables have no command rows.",
+              file=sys.stderr)
+        return 2
+    before = rt.hashes({})["code"]
+    results, changed = K.run_checks(rt.root, checks, tree_of=lambda: rt.hashes({})["code"], before=before)
+    for r in results:
+        if r["exit"] is None:
+            print(f"skip  {r['purpose']}")
+        else:
+            print(f"{'pass' if r['exit'] == 0 else 'fail'}  {r['purpose']}  {r['sec']:.1f}s")
+            if r["exit"] != 0:
+                print(redact(r["tail"]))
+    passed = all(r["exit"] == 0 for r in results)
+    if not changed:
+        K.write_receipt(rt, before, results)
+    rt.append_event({"type": "check", "tree": before, "passed": passed and not changed, "checks": len(results)}, session)
+    if changed:
+        print(f"tidi: code changed while the checks ran (during {changed}): ignore or commit the generated file, "
+              "then run check again", file=sys.stderr)
+        return 1
+    if not passed:
+        print(f"check failed on tree:{before}")
+        return 1
+    print(f"all {len(results)} checks passed on tree:{before}; receipt written")
+    return 0
 
 
 TEST_SUMMARY_RE = re.compile(r"\d+\s+(passed|failed|passing|failing|skipped|errors?|tests?)\b|\b(tests?|test suites?):\s+\d"

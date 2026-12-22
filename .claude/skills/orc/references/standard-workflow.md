@@ -153,6 +153,11 @@ requirement or an acceptance criterion changes, the user approves that change ag
    again (`tidi run-tests -- …`; give the command itself, not a pipe: a pipe records the last command's exit
    code), then `tidi gate set review APPROVED`. The script checks the message is from the reviewer, newer than
    the developer's last hand-off, and, when the approval cites `tree:<hash>`, that it is the tree on disk now.
+4. **Guard candidates.** From `plans/<folder>/reports/code-review.md`, collect the findings whose `Prevent by:` kind
+   is `type`, `lint` or `hook` into a `Guard candidates` table (finding id, kind, the check) in your note, and keep
+   it for the final report. A kind `test` is not a candidate: the fix already adds that test (R3). Ask the user
+   once: add them as a task now (a plan change, so the gates run again), or leave them to the `scribe`, which
+   proposes the rule or tool at the end. The default is to leave them. No candidates: say nothing.
 
 ## Step 4: independent audit (Codex is not a teammate)
 
@@ -237,7 +242,8 @@ and the audit found nothing worth learning.
    with the plan's file lists: show the user every file the agents created that the plan does not name, and any
    generated leftovers (scaffold files such as an `AGENTS.md`, test databases, build output not ignored). The
    safety check can refuse an agent's `rm`; the user decides what to delete, and leftovers are named in the final
-   report, not hidden.
+   report, not hidden. Also show the `Guard candidates` table from Step 3 and any `Follow-up:` lines from the
+   developers' hand-offs (the more principled fix that was not done).
 2. Show the user the summary and ask whether to commit and open a PR. Only after a yes, use the kit's own
    path: the `git-manager` agent (as `/commit` or `/draft-commit` does). It never pushes to `main`, never
    merges, never force-pushes, and its secret guard stays on.

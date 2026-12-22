@@ -8,6 +8,8 @@ GUARD_ROWS = (
     "Unused exports and dead code",
     "Mutation testing",
     "Hostile-input (fuzz) helper",
+    "Suppression ratchet",
+    "Comment policy (opt-in)",
     "Other (bundle size, production config, …)",
 )
 
@@ -32,6 +34,18 @@ class GuardsTest(unittest.TestCase):
         self.assertNotIn("Other guards", text)
         self.assertLessEqual(len(text.splitlines()), 120)
 
+    def test_template_stays_at_120_lines_and_has_four_rules(self):
+        text = template()
+        self.assertLessEqual(len(text.splitlines()), 120)
+        how = text[text.index("## How to work"):text.index("## Stack")]
+        for number in ("1.", "2.", "3.", "4."):
+            self.assertIn("\n" + number + " **", how)
+        self.assertNotIn("\n5. **", how)
+        surgical = how[how.index("**Surgical changes"):how.index("4. **Goal-driven")]
+        self.assertIn("Follow-up:", surgical)
+        self.assertLess(text.index("Comment policy (opt-in)"), text.index("| Other"))
+        self.assertLess(text.index("Suppression ratchet"), text.index("Comment policy (opt-in)"))
+
     def test_template_tells_the_project_to_delete_rows_it_does_not_use(self):
         self.assertIn("## Guards", template())
         section = guards_section()
@@ -48,6 +62,13 @@ class GuardsTest(unittest.TestCase):
             self.assertIn(must, step4)
         for must in ("Guards", "no `_( )_` is left", "Never add a dependency"):
             self.assertIn(must, step5)
+
+    def test_kickoff_proposes_the_ratchet_script_and_the_comment_row_only_on_request(self):
+        text = read(".claude", "commands", "kickoff.md")
+        step4 = text[text.index("## Step 4"):text.index("## Step 5")]
+        for must in ("python3 .tidi/scripts/ratchet.py check", "python3 .tidi/scripts/ratchet.py init",
+                     "ratchet-baseline.json", "comment policy", "only if the user asks"):
+            self.assertIn(must, step4)
 
     def test_tailor_runs_the_projects_mutation_tool_in_every_review_with_a_manual_fallback(self):
         body = agent("tailor")[1]

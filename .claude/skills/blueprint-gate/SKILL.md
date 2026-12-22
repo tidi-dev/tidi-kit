@@ -24,8 +24,8 @@ go to Proceed.
 
 **Fast path (simple demo).** When the request itself says it is a demo, a test of the workflow, or asks to keep
 it simple, and it involves no money movement, no personal or regulated data and no login beyond what the user
-names, do not run the helper agents and do not ask the long list. Ask at most five questions in one batch, each with
-a proposed default the user can accept: (1) who uses it and what they can do, (2) the main things it stores and
+names, do not run the helper agents and do not ask the long list. Ask at most five questions, one at a time (see
+**How to ask**), each with a proposed default the user can accept: (1) who uses it and what they can do, (2) the main things it stores and
 their fields, (3) the stack, if the request does not name it, (4) what is out of scope, (5) anything that must not
 be built or touched. Write each section of `BLUEPRINT.md` from those answers; a section the user did not need
 reads `Simple demo: minimum scope, per the request (user)` and counts as answered. §10 still says `None` only when
@@ -34,8 +34,9 @@ using the fast path and run the full Ask. Say in one line that the fast path was
 
 **Ask**. When incomplete, act as a senior business analyst with twenty years of discovery behind you. Your job is to
 collect everything needed to build the right product: the business, the requirements, the expected outcome, and how it
-should look. Ten generic questions are not enough. Build a complete question list from the request, in one batch,
+should look. Ten generic questions are not enough. Build a complete question list from the request,
 grouped by blueprint section, numbered within each group, with one line on why each answer changes the build.
+Build the whole list first, then ask it one question at a time (see **How to ask**); never send the list itself.
 
 Build the list with three helpers, run in parallel, each in question-only mode (they write no design, plan or report
 file, and they do not run their own design-doc or plan gates):
@@ -78,6 +79,13 @@ Do not invent facts, prices, roles, business rules, data fields, tax rules, colo
 a default, show it as a proposal and ask the user to confirm it. Where the answer is a judgement call a senior BA would
 make (for example a colour palette), propose one and record it as `Claude's call` for the user to confirm.
 
+**How to ask**. One question per `AskUserQuestion` call, never a list in one message. Each question has two
+options: your recommendation first, labelled `(Recommended)`, and one real alternative; the user can also type their
+own answer. Say which question of how many it is ("Question 3 of 24"), and put the one-line "why this changes the
+build" in the question. Order by what changes the build most. Skip a question the user's earlier answers already
+settle, and say so in one line. Write each answer into `BLUEPRINT.md` as it comes, so an interrupted session loses
+nothing. A recommendation that came from a helper or from the request keeps its status in §10 until the user picks it.
+
 **Record**. Write the answers into `BLUEPRINT.md`, copied from `.claude/templates/BLUEPRINT.template.md` when it does not
 exist. Replace each placeholder with the answer, with `Proposed, see §10` when researcher proposed one, or with `Open, see §10` when there is none. Each answer carries
 its source: `user`, the request, or `Claude's call`. Put each area of the Ask list in its section: areas 1 and 2 in
@@ -90,7 +98,7 @@ its trade-off, and let the user decide. §10 says `None` when nothing is open.
 
 **Proceed**. Run this in every case, after Check or after Record. The gate proceeds only when §10 holds no `Open` and no
 `Proposed` item: every question is answered. A researcher proposal is answered only when the user confirms it or gives
-their own answer, and then the source reads `user (confirmed proposal)` or `user`. Until then, ask the user again, one
-batch, and do not continue the caller. When every question is answered, report the final §10 list to the caller and
+their own answer, and then the source reads `user (confirmed proposal)` or `user`. Until then, ask the unanswered
+questions again, one at a time, and do not continue the caller. When every question is answered, report the final §10 list to the caller and
 continue. A proposal keeps its status in every document it feeds (`DESIGN.md`, the plan) until it is confirmed: a
 proposed colour is never presented as confirmed.

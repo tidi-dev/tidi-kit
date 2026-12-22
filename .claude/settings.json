@@ -34,6 +34,15 @@
             "command": "sh -c 'h=\"${CLAUDE_PROJECT_DIR:-.}/.tidi/scripts/hook.py\"; if [ -f \"$h\" ]; then exec python3 \"$h\"; fi; echo \"tidi: BLOCKED. .tidi/scripts/hook.py is missing, so team membership cannot be checked.\" >&2; exit 2'"
           }
         ]
+      },
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh -c 'h=\"${CLAUDE_PROJECT_DIR:-.}/.tidi/scripts/md_guard.py\"; if [ -f \"$h\" ]; then exec python3 \"$h\"; fi; exit 0'"
+          }
+        ]
       }
     ],
     "PostToolUse": [

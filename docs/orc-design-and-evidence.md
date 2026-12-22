@@ -78,6 +78,9 @@ working folder (not committed).
 - **Codex** is run by `codex_audit.py`: read-only sandbox, ChatGPT login only (API keys are removed from its
   environment), a fixed JSON answer format, findings routed by responsible role. It sets the `audit` gate
   itself; nobody can set that gate by hand.
+- **Checks and guards** (`tidi_check.py`, `ratchet.py`, `md_guard.py`, since 2.12.0): `tidi_local.py check` runs the
+  project's checks once and writes a receipt under `.tidi/runtime/receipts/`; the ratchet and the new-markdown hook
+  are small, separate scripts. See the orc guide, "Guards that run on their own".
 - **The dashboard** only reads those files.
 
 Trade-offs made on purpose:

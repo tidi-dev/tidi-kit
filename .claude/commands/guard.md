@@ -44,8 +44,13 @@ Launch one `tailor` in **simplify** mode. Its prompt carries:
 - **Formatter:** after editing, run the project's auto-fix command on every touched file. List them with
   `git diff --name-only HEAD; git ls-files --others --exclude-standard`, inlined via `$(…)`.
 
-Re-run those checks yourself. They must be green; if not, revert the simplification and say so. Both reviewers
-start only after this step, so they see the same final code.
+Re-run those checks yourself: when `CLAUDE.md` has Commands, run `python3 .tidi/scripts/tidi_local.py check`
+(it runs them once and writes a receipt for this code, which `/commit` then reuses; exit 2 means no checks were
+found, so run them by hand as before). They must be green; if not, revert the simplification and say so. The
+message "code changed while the checks ran" is not a red check and not a reason to revert the simplification: a
+check edited or generated a file, so ignore or commit that file and run `check` again. A `not run:` line means that
+Commands row was NOT checked: run it by hand or rename the row so `check` matches it. Both reviewers start only
+after this step, so they see the same final code.
 
 ## 3. Review in parallel
 
@@ -96,7 +101,9 @@ findings alone; tell the user to run `/codex:setup`.
    - Don't apply a finding that needs an owner decision (a new index, a schema change, a behaviour change, a
      new dependency); present the options and recommend one.
    - "Recommended, not done" items from the simplify step also go to the owner.
-3. **Re-run** lint, typecheck, tests and the build after the fixes. If a Must fix was applied, re-run only the
+3. **Re-run** lint, typecheck, tests and the build after the fixes with `python3 .tidi/scripts/tidi_local.py check`
+   (exit 2: by hand, as in step 2; a `not run:` line means that Commands row was NOT checked, so run it by hand),
+   so the receipt covers the final code. If a Must fix was applied, re-run only the
    reviewer that raised it, once, scoped to the fixes (the fixed findings and the changed files; `codex-reviewer`
    runs in follow-up mode and does not trace the whole chain again); stop after that and report what is still open.
 4. **Write** `reports/code-review-guard-<YYYY-MM-DD>.md` in the plan folder:

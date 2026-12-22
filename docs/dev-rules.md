@@ -54,6 +54,8 @@ the end-of-run look at what repeated.
    `seen` count; a new rule needs a class of mistake, not a single finding; promotion needs two sightings or
    your word; each change is a small diff under its own heading. Before it writes a prose rule it asks "can a
    tool decide this?"; it proposes the tool, and a developer builds it as an ordinary task.
+   The reviewer's `Prevent by:` line on each finding is its first answer to that question; the scribe checks it
+   against the project's manifest and config before it proposes anything.
 2. You approve per heading.
 3. **apply**: the scribe is started again with your approval quoted, and edits only `dev-rules*.md` for the
    headings you approved.

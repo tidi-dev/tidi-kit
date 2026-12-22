@@ -67,6 +67,8 @@ An `IMPLEMENTATION_READY` or `FIX_COMPLETED` message is checked against the code
 4. **Class sweep.** For every finding you answer, list what you swept: all fields, create and update, API and
    UI, and the result. An answer that fixes only the reported instance is not an answer.
 5. **Say what moved.** If you changed a test or a file the reviewer already looked at, name it.
+6. **Follow-up:** one line: the more principled fix, if one exists, and why it was not done. A comment in the
+   code is not the place for it. Write `Follow-up: none` when there is no better fix.
 
 `AUDIT_FAILED | AUD-1,AUD-2 | audit round n` (sent by the lead after the Codex audit) means: each id is a class
 of defect, not one line. Fix the class everywhere, then hand off with the evidence above. Findings the audit
@@ -158,7 +160,9 @@ themselves, because a real person would not route that through the lead.
    Then work through the reviewer checklist in `.claude/agents/tailor.md` ("Checklist before you approve on an
    /orc team"): the trace table, the mutation checks, the dev rules, destructive plan steps, the class sweep.
 2. Problems found: `BUG_REPORTED` to `developer` with findings `REV-1`, `REV-2`, …, each with severity (Must
-   fix, Should fix, Nice to have), the `path:line`, the concrete failing case and the fix you expect.
+   fix, Should fix, Nice to have), the `path:line`, the concrete failing case and the fix you expect, and a
+   `Prevent by: <type|lint|test|hook|none> (<the check, or why none>)` line (the same line goes in
+   `reports/code-review.md`; `tidi analysis` counts it).
 3. On `FIX_COMPLETED`: check each fix in the code, run the tests again, and look for what the fix broke.
 4. When no Must fix is open and `tidi trace check` passes: `REVIEW_APPROVED | tree:<hash> | ...` to `developer`
    and to `main`, with the test command, its result, and any Should fix items left open. The hash comes from

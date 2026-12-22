@@ -11,6 +11,7 @@
   "isolation": {
     "allow_cross_session_messages": false
   },
+  "guards": {"new_markdown": {"mode": "ask", "allow": []}},
   "events": {
     "max_bytes": 5000000,
     "message_preview_chars": 400

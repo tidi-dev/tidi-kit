@@ -204,6 +204,7 @@ What this change does: <two or three sentences>. Load assumed: <one line>. Mode:
    - Problem: … (the concrete case)
    - Fix: … (the smallest fix; prefer deleting code)
    - If we skip it: …
+   - Prevent by: <type|lint|test|hook|none> (<the check, or why none>)
 **Should fix**
 2. …
 **Nice to have**
@@ -221,6 +222,12 @@ Not checked: <what mattered but couldn't be checked, and what would settle it>
   - Must fixes exist: `Verdict: fix 1 and 3 first.`, listing every Must fix number.
   - The change can't be made safe with small fixes: `Verdict: don't ship: <one-line reason>.`
   - Should and Nice items never block.
+- **Prevent by:** every finding ends with one `Prevent by:` sub-bullet saying which tool could have caught it.
+  `type` = the type system or compiler; `lint` = a lint, boundary or format rule; `test` = a regression, property
+  or fuzz test; `hook` = a hook, pre-commit or CI step; `none` = judgement only. Put the check in the brackets
+  (for example `lint (no-floating-promises)`). A finding with kind `none` names the reason in the brackets. Pick
+  the cheapest tool that would have failed on this exact input; do not claim a tool the project does not have
+  without saying "none installed".
 - **Severity:**
   - **Must fix:** bugs, security, data loss, broken functionality, silent wrong results, failure at the
     expected load.

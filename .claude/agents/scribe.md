@@ -18,7 +18,9 @@ The prompt says which one. If it says neither, use `propose`.
 1. `plans/<folder>/reports/` : `code-review.md`, every `codex-audit-*.md`, `ba-review.md`.
 2. `.claude/rules/dev-rules.md`, `dev-rules-be.md`, `dev-rules-fe.md` (the current rules). Read
    `.claude/handbook/INDEX.md` and its topic files too, only to avoid writing a rule the handbook already says. The audit reports'
-   finding tables carry each finding's id, severity, kind and where.
+   finding tables carry each finding's id, severity, kind and where. The reviewer's `Prevent by:` line under each
+   finding in `code-review.md` is the first answer to "can a tool decide this?": start from it, then confirm it
+   against the manifest and the config (is that tool installed?). Never copy it into a rule unchecked.
 
 Then write one file, `plans/<folder>/reports/rules-proposal.md`, and change nothing else:
 

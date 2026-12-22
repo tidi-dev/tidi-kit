@@ -4,7 +4,7 @@ import unittest
 
 from test_agents import read  # the helper only, never a TestCase, so no test runs twice
 
-RELEASE = "2.11.0"
+RELEASE = "2.12.0"
 
 
 class VersionTest(unittest.TestCase):

@@ -23,6 +23,7 @@ import datetime
 import glob
 import json
 import os
+import re
 import sys
 import time
 
@@ -173,6 +174,31 @@ def _events(rt, wf):
     return sorted(rt.read_events(wf=wf["id"]), key=lambda e: e.get("ts", 0))
 
 
+KINDS = ("type", "lint", "test", "hook", "none")
+# ASCII only, so a look-alike such as "LİNT" is not a kind. "Prevent by" needs its colon (bold marks and spaces are
+# fine around it), and the kind must end at the end of the line, whitespace or one of ( * . , : ; so that "lint-like",
+# "lints" and "linté" are not "lint".
+_PREVENT = re.compile(r"^[ \t]*[-*]?[ \t]*\**Prevent[ \t]+by\**[ \t]*:[ \t*]*(type|lint|test|hook|none)(?=$|[\s(*.,:;])",
+                      re.I | re.M | re.ASCII)
+
+
+def guardable(plan_abs_dir):
+    """Count the reviewer's `Prevent by: <kind>` lines in reports/code-review*.md; None when there are none."""
+    by_kind = dict.fromkeys(KINDS, 0)
+    for path in sorted(glob.glob(os.path.join(plan_abs_dir, "reports", "code-review*.md"))):
+        try:
+            with open(path, encoding="utf-8", errors="replace") as f:
+                text = f.read()
+        except OSError:
+            continue
+        for kind in _PREVENT.findall(text):
+            by_kind[kind.lower()] += 1
+    total = sum(by_kind.values())
+    if not total:
+        return None
+    return {"total": total, "guardable": total - by_kind["none"], "by_kind": by_kind}
+
+
 def build(rt, wf):
     """Everything analysis.md says, as data."""
     summary = refresh(rt, wf)
@@ -214,6 +240,7 @@ def build(rt, wf):
             "status": wf.get("status"), "start": start, "end": end, "finished": bool(done),
             "wall_sec": round(end - start), "paused_sec": round(paused), "phases": phase_rows,
             "agents": agents, "lead": lead, "audits": audits, "rounds": wf.get("rounds") or {},
+            "guardable": guardable(os.path.join(rt.root, wf["plan_dir"])) if wf.get("plan_dir") else None,
             "generated": round(time.time(), 1)}
 
 
@@ -289,6 +316,13 @@ def render_md(d):
               f"{num(v['cache_write'])} |" for k, v in sorted(roles.items(), key=lambda kv: -kv[1]["active_sec"])]
     if d["rounds"]:
         lines += ["", "## Rounds", "", ", ".join(f"{k} {v}" for k, v in sorted(d["rounds"].items()))]
+    g = d.get("guardable")
+    if g:
+        k = g["by_kind"]
+        lines += ["", "## Guardable findings", "",
+                  f"Guardable findings: {g['guardable']} of {g['total']} (type {k['type']}, lint {k['lint']}, "
+                  f"test {k['test']}, hook {k['hook']})",
+                  "", "This is the reviewer's own claim of what a tool could have caught, not a measure of what tools did catch."]
     lines += ["", "## How to read this", "",
               "- **Span** is from an agent's first to its last message. **Active** is the time it was working: gaps between its "
               "messages shorter than five minutes. A longer gap is the agent waiting for a message or for you, and is not counted.",

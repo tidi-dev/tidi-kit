@@ -56,6 +56,10 @@ Run the project's lint auto-fix on every changed source file, then its lint comm
 - Build the file list as `$(git diff --name-only HEAD; git ls-files --others --exclude-standard)`, inline.
   Never use `git status --short` (it shows an untracked folder as one entry), and never a variable, because zsh
   doesn't word-split it.
+- After the auto-fix, run `python3 .tidi/scripts/tidi_local.py check --verify`. Exit 0 means the `covers:` line
+  lists what passed on exactly this code: cite its `tree:` line in the report and skip the lint command only when
+  the `covers:` line lists `Lint`. Any other exit, a missing script, or a `covers:` line without `Lint` means run
+  the lint command as above. Never run `check` yourself (it is slow, and a missing receipt is not a failure).
 - Lint must pass. If the project has no lint command, say so in the report.
 - Never add or run a formatter the project doesn't already use.
 

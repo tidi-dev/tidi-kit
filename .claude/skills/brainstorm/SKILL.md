@@ -12,7 +12,7 @@ Find out what the user wants and why before anything is built. Your belief about
 If `BLUEPRINT.md` exists at the git root, read it before anything else. It holds the business context, so do not ask
 about anything it already answers.
 
-When `blueprint-gate` calls you in question-only mode, ask only its batch of questions and skip the design doc.
+When `blueprint-gate` calls you in question-only mode, ask only its questions, one at a time as the gate says, and skip the design doc.
 
 ## Skip or start
 
@@ -46,7 +46,7 @@ Once you understand the goal, and before writing anything up:
 
 ## UI choices (anything with a user interface)
 
-The fixed identity in `.claude/templates/DESIGN.template.md` §1 always applies: never ask about it. Every row of its §2 "Project choices" is this project's to settle, after the approach is picked and before the doc. Take answers the blueprint already gives. Send the rest in one message as a table of your recommendations ending "Which of these do you want to change?". Rows they state or accept go under "What the user decided"; rows they hand over or leave alone go under "Builder calls". These become `DESIGN.md`.
+The fixed identity in `.claude/templates/DESIGN.template.md` §1 always applies: never ask about it. Every row of its §2 "Project choices" is this project's to settle, after the approach is picked and before the doc. Take answers the blueprint already gives. Ask each remaining row one at a time with AskUserQuestion, with two options: your recommendation first, labelled (Recommended), and one real alternative; the user may type their own answer. Rows they state or accept go under "What the user decided"; rows they hand over or leave alone go under "Builder calls". These become `DESIGN.md`.
 
 **Layout demos.** For any layout, UX or UI work, once those choices are settled, build about three MVP demo layouts as throwaway static HTML (labelled throwaway, no installs, no real data) and let the user pick one or edit it. Record the pick and the edits under "What the user decided". Component and page code waits for that choice.
 
@@ -69,7 +69,7 @@ Dispatch a fresh subagent with `builder-check-prompt.md` from this folder. Tell 
 
 - **Answered already** by the conversation or the project: put the answer in the doc.
 - **Minor**: a sensible builder could settle it without changing what is built. Decide it and mark it as your call.
-- **Theirs**: only the user can answer, and the answer changes what is built. Bring these in one message, most important first.
+- **Theirs**: only the user can answer, and the answer changes what is built. Ask them one at a time, most important first, with two options each as above.
 
 Update the doc, then hand it over with a short list of your calls. That is the only question round the check produces. With no subagent tool, read the doc as that builder yourself.
 

@@ -1,6 +1,6 @@
 # tidi-kit
 
-**Version:** 2.11.0 (see `VERSION` and `CHANGELOG.md`) · **Author:** Dai Ho <contact@daiho.tech>
+**Version:** 2.12.0 (see `VERSION` and `CHANGELOG.md`) · **Author:** Dai Ho <contact@daiho.tech>
 
 A Claude Code starter kit: the `.claude/` folder (agents, commands, skills and templates) and the `.tidi/` folder
 (the `/orc` team workflow's config and scripts) every new project starts from, so nothing is copied by hand.
@@ -184,11 +184,11 @@ alone.
 | `.claude/skills/orc/` | The `/orc` skill, its step-by-step workflow for larger tasks, and the one-page message protocol the team follows. |
 | `.claude/skills/` | `stack-discovery` (how the specialists learn a project's stack), `brainstorm`, `research`, `writing-plans` (with `templates/`), `test-driven-development`, `verification-before-completion`, `systematic-debugging`, `writing-skills`, the `ponytail` set, the two `vercel-*` skills, `cloudflare`, `prompt`. |
 | `.claude/templates/` | `CLAUDE.template.md` and `DESIGN.template.md`: the skeletons `/kickoff` fills in and writes to the repo root as `CLAUDE.md` and `DESIGN.md`. `install.sh` does not create a root file; the `blueprint-gate` skill creates `BLUEPRINT.md` on first use. The `.template` names stop Claude Code from loading a skeleton as project instructions. |
-| `.tidi/scripts/tidi_meter.py`, `plans/<folder>/analysis.md` | Time and tokens per agent, read from Claude Code's own transcripts: written at `wf done`, printed by `tidi analysis`, shown live in the terminal dashboard. See [docs/orc-guide.md](docs/orc-guide.md). |
+| `.tidi/scripts/tidi_meter.py`, `plans/<folder>/analysis.md` | Time and tokens per agent, read from Claude Code's own transcripts: written at `wf done`, printed by `tidi analysis`, shown live in the terminal dashboard, with a "Guardable findings: M of N" line from the reviewer's `Prevent by:` lines. See [docs/orc-guide.md](docs/orc-guide.md). |
 | `.claude/handbook/` | The coding handbook: general coding standards for any language (names, function size, parameters, branching, errors, design), read by developers and the reviewer, collected a little at a time, each entry approved by the user. See [docs/handbook.md](docs/handbook.md). |
-| `.claude/settings.json` | Deny rules for `.env`, key files, `~/.ssh` and `~/.aws`; the Agent Teams flag; refusal of messages from other sessions; the hooks that guard and record team messages. |
-| `.tidi/config.json` | Per-project policy: which agent and model does each role, which gates each level needs, the limits (active workers, correction rounds). Edit it in a project to customise that project only. |
-| `.tidi/scripts/` | `tidi_local.py` (the workflow ledger and gates), `hook.py` (keeps messages inside the team, records them), `codex_audit.py` (the independent Codex audit). Python standard library only. |
+| `.claude/settings.json` | Deny rules for `.env`, key files, `~/.ssh` and `~/.aws`; the Agent Teams flag; refusal of messages from other sessions; the hooks that guard and record team messages, and the `Write` hook that asks before a new `.md` file. |
+| `.tidi/config.json` | Per-project policy: which agent and model does each role, which gates each level needs, the limits (active workers, correction rounds). The `guards.new_markdown` key sets the new-markdown guard (`mode`: `ask`, `off` or `block`; `allow`: extra globs). Edit it in a project to customise that project only. |
+| `.tidi/scripts/` | `tidi_local.py` (the workflow ledger and gates, and `check`, which runs the project's checks once and writes a receipt), `tidi_check.py` (reads the checks from `CLAUDE.md` and keeps the receipts), `hook.py` (keeps messages inside the team, records them), `md_guard.py` (asks before an agent writes a new `.md` file), `ratchet.py` (a count of lint-disable, type-ignore and skipped-test lines that may fall but never rise), `codex_audit.py` (the independent Codex audit), `tidi_meter.py` (time and tokens). Python standard library only. |
 | `.tidi/tests/` | Tests for those scripts and for the installer (`python3 -m unittest discover -s .tidi/tests`). Not copied into projects. |
 | `install.sh`, `install.py` | The installer: add-only install, settings merge, `--update`, `--rollback`, `--uninstall`, `--dry-run`. |
 

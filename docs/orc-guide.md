@@ -349,6 +349,10 @@ only the new lines whenever an agent starts, stops or sends a message, and keeps
 so its rounds have a duration but no token count. The file is not part of the plan approval: writing it does not make
 an approval stale.
 
+When the reviewer's `code-review*.md` reports have `Prevent by:` lines, `analysis.md` also gets a
+`Guardable findings: M of N` line (with the count per kind: type, lint, test, hook). It is the reviewer's own claim of
+what a tool could have caught, not a measure of what tools did catch; `none` findings are not counted as guardable.
+
 ### Other checks added after the Game Cards demo
 
 - **Partial hash.** `tidi snapshot --paths be/ docker-compose.backend.yml` prints `paths:<hash>` for those files only.
@@ -367,6 +371,51 @@ an approval stale.
 - **Pipes in test commands.** `tidi run-tests -- bash -c "make test | tail"` used to record `tail`'s exit code.
   For bash and zsh the ledger now switches on `pipefail`; for other shells it records a warning.
 - **Dev rules and the scribe.** See [dev-rules.md](dev-rules.md).
+- **Checks and receipts.** `python3 .tidi/scripts/tidi_local.py check` reads the Commands and Guards tables of
+  `CLAUDE.md`, runs Lint, Type check, Unit tests, Integration tests, Build and every Guards row, and stops at the
+  first failure. A Commands purpose matches "X", "X " or "X (", and any row that matches nothing is printed as
+  `not run:`; a check named `Mutation testing...` is skipped. Only real tables are read (a header, a separator and
+  rows): indented or fenced lines are code and are ignored, and a row without a leading pipe inside a table, or with
+  the wrong number of cells, fails `check`. Checks always run through `bash -o pipefail`, so a pipe is checked; a
+  missing bash fails a row that contains a pipe. A Commands row that pipes into `head -N` can fail on SIGPIPE under
+  `pipefail`, so use `| tail -N`. The start hash is taken once and the tree is compared after every command; `check`
+  stops on the first change and names the check. Exit 0 = all passed, 1 = a check failed, a row was malformed or the
+  code changed while the checks ran, 2 = no checks found in `CLAUDE.md`. On a pass it writes
+  `.tidi/runtime/receipts/<tree hash>.json`, which stores no command text and no output text, only each check's
+  purpose, section, command hash, exit and time. `check --verify` runs nothing: it exits 0 only when a receipt exists
+  for the code as it is now, the checks in `CLAUDE.md` have not changed since, its list is not empty and every exit
+  in it is zero. It prints a `covers:` line with the Commands rows and a separate `guards:` line with the Guards rows.
+  `/guard` runs `check`; `/commit`, `/draft-commit` and `git-manager` only run `check --verify`, read only the
+  `covers:` line, and skip the lint run only if `Lint` is covered and the typecheck run only if `Type check` is
+  covered. A receipt is a local safety net, not proof (a file can be written by hand, and CI cannot read it), and a
+  docs-only change keeps it valid because the tree hash skips `*.md` and `docs/`.
+
+### Guards that run on their own
+
+Two small scripts catch an agent taking a shortcut, without anyone remembering to look. Both are standard-library
+Python and both are proposals: delete the hook or the Guards row if a project does not want them.
+
+- **Suppression ratchet**, `python3 .tidi/scripts/ratchet.py init | check | update`. `init` writes
+  `ratchet-baseline.json` with today's count of `eslint-disable`, `@ts-ignore`, `as any`, `# noqa`,
+  `# type: ignore` and skipped tests. `check` exits 1 when a count rose and 2 when the baseline cannot be used.
+  `update` only lowers a count; a raise needs `--allow-increase`, which the user approves. Put the `check` command in
+  the "Suppression ratchet" row of the Guards table in `CLAUDE.md` and `/guard` and `check` run it. A symlinked
+  baseline is refused by `init`, `check` and `update`, and markdown and `docs/` are not scanned.
+- **New-markdown guard**, `.tidi/scripts/md_guard.py`, a `PreToolUse` hook on `Write` in `.claude/settings.json`. When
+  an agent writes a new `.md` or `.mdx` file outside `plans/`, `docs/`, `.claude/`, `.github/` and the usual root
+  documents, it asks you first. Set it in `.tidi/config.json`: `"guards": {"new_markdown": {"mode": "ask", "allow": []}}`
+  where `mode` is `ask`, `off` or `block` and `allow` lists more globs. With no `guards` key the mode is `ask`. It
+  covers `Write` of a new file only, not `cat > x.md` in Bash and not growth of `CLAUDE.md` or the rule
+  files. Inside a subagent or a `-p` run nobody can answer, so `ask` may act as a block there.
+
+Known limits of these guards:
+
+- The ratchet baseline is a committed file, so a raise or a removed pattern shows only in its diff, and the reviewer
+  reads that diff.
+- The ratchet skips markdown and `docs/`.
+- `Guardable findings` counts every `code-review*.md` file, so a finding restated in a re-check round counts again.
+- The markdown guard defaults to `ask` when the config has no `guards` key, so an existing project that edited its
+  config gets the default. Set `"mode": "off"` to switch it off.
 
 Everything can be traced: your request → requirements `R-1` → acceptance criteria `AC-1.2` → plan tasks →
 code and tests → review findings `REV-1` → audit findings `AUD-1`.

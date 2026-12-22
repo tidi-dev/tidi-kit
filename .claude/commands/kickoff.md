@@ -57,11 +57,11 @@ the next step.
 - **UI choices are settled in this step,** after the user picks an approach and before you write the design
   doc. Cover every row of the "Project choices" table in `.claude/templates/DESIGN.template.md`.
   1. Take each answer the blueprint already gives.
-  2. Put the remaining rows in **one message**: a table of your recommendations, then a single question,
-     "Which of these do you want to change?"
-     - The same message may carry the size of the work and the note that a reviewer reads the doc first, as
-       plain statements.
-  3. Follow up only on the rows they change.
+  2. Ask the remaining rows **one at a time**, one `AskUserQuestion` per row, with two options: your
+     recommendation first, labelled `(Recommended)`, and one real alternative. The user can also type their own
+     answer. Say the size of the work and that a reviewer reads the doc first as plain statements before the
+     first question.
+  3. A row the user answered is settled; do not ask it again.
 - **Where answers go:**
   - what the user stated, or explicitly accepted from your proposals: §5 "What the user decided". Mark the
     accepted ones "(accepted proposal)";
@@ -81,8 +81,12 @@ the next step.
 - **Guards:** from the stack and the design, propose a guard for each kind the stack has a tool for (the kinds
   are the rows of the Guards table in `.claude/templates/CLAUDE.template.md`), with its command. The user keeps,
   changes or drops each one. Every guard kept becomes a task in Phase 1 of the plan and is approved with the plan.
-  - Name a tool only when its official page was read this session or the design cites it. Otherwise leave the
-    guard out and list its kind under the open questions in the hand-off.
+  - Name a tool only when its official page was read this session or the design cites it. Tools the kit ships
+    (such as `ratchet.py`) need no vendor page. Otherwise leave the guard out and list its kind under the open
+    questions in the hand-off.
+  - Suppression ratchet: propose `python3 .tidi/scripts/ratchet.py check` as the command, with a Phase 1 task that
+    runs `python3 .tidi/scripts/ratchet.py init` and commits `ratchet-baseline.json`.
+  - Propose the comment policy row only if the user asks, as a lint rule the stack already has.
   - Never impose one.
 - **Phase 1** is the first code phase. `CLAUDE.md`, `DESIGN.md` and the tailored agent are not plan phases;
   steps 5 and 6 produce them.

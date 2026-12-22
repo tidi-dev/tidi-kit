@@ -27,6 +27,8 @@ These rules favour caution over speed. For a trivial change (a typo, an obvious 
    - Don't improve, reformat or refactor neighbouring code or comments; match the existing style.
    - Remove the imports, variables and functions that your change made unused. Mention other dead code; don't
      delete it.
+   - If a more principled fix is larger than the request, make the requested change and say the larger one in the
+     hand-off as `Follow-up:`; never leave the excuse in a code comment.
    - Test: every changed line traces to the request.
 4. **Goal-driven execution. Define the success check, then loop until it passes.**
    - Turn the task into a check: "add validation" becomes "tests for invalid input, then make them pass"; "fix the
@@ -70,6 +72,8 @@ _(Framework, language, styling, data layer, auth, tests, CI/CD, hosting. Pinned 
 | Unused exports and dead code | code nothing calls, which agents copy | _( )_ |
 | Mutation testing | tests that stay green when the code is broken | _( )_ |
 | Hostile-input (fuzz) helper | client input that returns 500 | _( )_ |
+| Suppression ratchet | a lint-disable, type-ignore or skipped test added to make a check pass | _( )_ |
+| Comment policy (opt-in) | a comment that excuses a shortcut instead of fixing it | _( )_ |
 | Other (bundle size, production config, …) | a size or configuration fault that only shows in production | _( )_ |
 
 ## Architecture

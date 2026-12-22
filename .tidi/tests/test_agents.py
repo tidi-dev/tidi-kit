@@ -256,5 +256,82 @@ class DevRulesAndScribeTest(unittest.TestCase):
             self.assertEqual(json.load(f)["limits"]["audit_rounds"], 2)
 
 
+class WebPlatformGuidanceTest(unittest.TestCase):
+    """The offline UI guidance skill: index, ids, cross-references, wiring into both frontend agents, and the
+    two search commands that stand in for a style check."""
+
+    SKILL = os.path.join(SKILLS, "web-platform-guidance")
+    GUIDES = os.path.join(SKILL, "guides")
+    ID = r"[A-Z][A-Z0-9]*-\d+"
+
+    def guide_files(self):
+        return sorted(f for f in os.listdir(self.GUIDES) if f.endswith(".md"))
+
+    def test_index_lists_exactly_the_guides_that_exist(self):
+        skill = read(".claude", "skills", "web-platform-guidance", "SKILL.md")
+        self.assertTrue(skill.startswith("---\nname: web-platform-guidance\n"))
+        listed = re.findall(r"^\| `guides/([\w-]+\.md)` \|", skill, re.M)
+        self.assertEqual(sorted(listed), self.guide_files())
+        self.assertTrue(os.path.isfile(os.path.join(self.SKILL, "PROVENANCE.md")))
+
+    def test_guides_stay_short_and_ids_are_sequential_with_one_prefix_each(self):
+        prefixes = {}
+        for name in self.guide_files():
+            text = read(".claude", "skills", "web-platform-guidance", "guides", name)
+            self.assertLessEqual(len(text.splitlines()), 200, f"{name}: split it")
+            ids = re.findall(rf"^- \*\*({self.ID})\*\*", text, re.M)
+            if name == "support.md":
+                self.assertEqual(ids, [])
+                continue
+            prefix = ids[0].rsplit("-", 1)[0]
+            self.assertEqual(ids, [f"{prefix}-{i}" for i in range(1, len(ids) + 1)], name)
+            self.assertNotIn(prefix, prefixes, f"{name}: prefix {prefix} already used by {prefixes.get(prefix)}")
+            prefixes[prefix] = name
+
+    def test_every_id_mentioned_in_the_skill_resolves(self):
+        defined, mentioned = set(), set()
+        for name in self.guide_files() + ["../SKILL.md"]:
+            text = read(".claude", "skills", "web-platform-guidance", "guides", name)
+            defined |= set(re.findall(rf"^- \*\*({self.ID})\*\*", text, re.M))
+            mentioned |= set(re.findall(rf"\b((?:LOOK|COPY|CSS|TYPE|MOTION|FORM|DLG|CMP|A11Y|PERF|SEC|JS)-\d+)\b", text))
+        self.assertEqual(sorted(mentioned - defined), [])
+
+    def test_both_frontend_agents_read_it_and_the_tells_guide(self):
+        for name in ("fe-developer", "nextjs-fe-developer"):
+            _, body = agent(name)
+            self.assertIn("web-platform-guidance", body, name)
+            self.assertIn("human-made-ui", body, name)
+
+    def test_the_tells_search_commands_catch_a_generated_look_and_pass_a_plain_one(self):
+        import subprocess
+        samples = {
+            "human-made-ui.md": (['<h1 class="bg-gradient-to-r from-purple-500 text-transparent bg-clip-text">',
+                                  '<div class="rounded-2xl shadow-xl hover:scale-105 backdrop-blur">'],
+                                 ['<div class="rounded-md border border-gray-200 p-4">']),
+            "ui-copy.md": (["<p>Seamless, effortless onboarding</p>", "<p>Oops! Something went wrong.</p>"],
+                           ["<p>Could not save. The name is already used.</p>"]),
+        }
+        for name, (bad, good) in samples.items():
+            text = read(".claude", "skills", "web-platform-guidance", "guides", name)
+            m = re.search(r'git grep --untracked -n(i?)E "([^"]+)"', text)
+            self.assertIsNotNone(m, f"{name}: no search command")
+            flags = "-iE" if m.group(1) else "-E"
+            for line in bad:
+                r = subprocess.run(["grep", flags, m.group(2)], input=line, text=True, capture_output=True)
+                self.assertEqual(r.returncode, 0, f"{name}: should flag {line}")
+            for line in good:
+                r = subprocess.run(["grep", flags, m.group(2)], input=line, text=True, capture_output=True)
+                self.assertEqual(r.returncode, 1, f"{name}: should not flag {line}")
+
+    def test_support_table_names_its_data_and_every_row_has_a_known_tier(self):
+        text = read(".claude", "skills", "web-platform-guidance", "guides", "support.md")
+        self.assertRegex(text, r"`web-features` package \(version \d+\.\d+\.\d+, published \d{4}-\d{2}-\d{2}\)")
+        rows = re.findall(r"^\| (.+?) \| `([\w-]+)` \| (\w+) \| ([\d-]*) \| (.+?) \|$", text, re.M)
+        self.assertGreaterEqual(len(rows), 60)
+        self.assertEqual({r[2] for r in rows}, {"Widely", "Newly", "Limited"})
+        for _, fid, tier, since, _ in rows:
+            self.assertEqual(bool(since), tier != "Limited", f"{fid}: a Limited feature has no date, the others do")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,5 +1,32 @@
 # Changelog
 
+## 2.13.0 (2026-12-23)
+
+A local, offline UI guidance skill for the two frontend agents, designed after reading Google Chrome's
+`modern-web-guidance` skill (studied, not copied or installed), plus a guide on keeping an interface from looking
+machine-generated.
+
+Added
+- **`.claude/skills/web-platform-guidance/`**: a router `SKILL.md` and 12 short guides, each entry with an id the
+  developer cites and the reviewer can check: `human-made-ui` (`LOOK-n`), `ui-copy` (`COPY-n`), `layout-css`,
+  `typography-color`, `motion`, `forms`, `dialogs-popovers`, `components`, `accessibility` (`A11Y-n`), `performance`,
+  `security` and `js-platform`. They say which native platform feature to use before a script or a library, and
+  they defer to `DESIGN.md`, the plan and the project's own components.
+- **A support snapshot** (`guides/support.md`): 73 features with their Baseline tier (Widely, Newly, Limited) and first
+  Chrome, Firefox and Safari versions, generated from the `web-features` package (3.51.0, 2026-12-18), with the
+  commands to refresh it. Each guide states the tier of what it recommends and the fallback.
+- **Two search commands** that stand in for a style check: `git grep` for code that usually produces a generated look
+  (gradient text, glass, glow, hover-lift, large radii) and for sales-copy words. A test runs both patterns against a
+  generated-looking sample and a plain one.
+- **Tests** (`WebPlatformGuidanceTest` in `test_agents.py`): the index matches the files, ids are sequential and every
+  cross-reference resolves, both agents are wired, the search patterns work, the support table is well formed.
+
+Changed
+- **`fe-developer` and `nextjs-fe-developer` read the skill** for any UI task, always open `human-made-ui.md` for a
+  new screen or a restyle, run the tells search on their files, and cite guide ids in the hand-off. `fe-developer`
+  gains "No generated look" and "Platform first" rules; `nextjs-fe-developer` gains a paragraph under its UI rules.
+  `DESIGN.md` still wins wherever it names a choice.
+
 ## 2.12.0 (2026-12-23)
 
 From a review of a talk on guarding agent work with tools (Poteto, youtube.com/watch?v=oUxt3qG3QvE): say how each
